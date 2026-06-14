@@ -1,0 +1,8 @@
+flask
+flask-cors
+geopandas
+shapely
+geopy
+gunicorn
+google-generativeai
+python-dotenv

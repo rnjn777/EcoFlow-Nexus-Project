@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int      @id @default(autoincrement())
+  name             String
+  email            String   @unique
+  password         String
+  createdAt        DateTime @default(now())
+  role             String   @default("USER")
+  total_reports    Int      @default(0)
+  approved_reports Int      @default(0)
+  trust_score      Decimal  @default(0)
+  reports          Report[]
+
+  @@index([trust_score])
+}
+
+model Report {
+  id            Int       @id @default(autoincrement())
+  latitude      Float
+  longitude     Float
+  severity      String
+  createdAt     DateTime  @default(now())
+  location      String
+  rainIntensity String
+  image         String?
+  processed_image String?
+  is_waterlogged Boolean?
+  confidence_score Float?
+  user_id       Int?
+  is_approved   Boolean   @default(false)
+  is_rejected   Boolean   @default(false)
+  approved_at   DateTime?
+  rejected_at   DateTime?
+  reportCount   Int       @default(1)
+  user          User?     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@index([user_id])
+}
+

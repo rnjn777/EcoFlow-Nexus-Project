@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Admin Dashboard - Waterlogging Reports</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  /* PREMIUM VARIABLES & THEME SETUP */
+  :root {
+    /* PREMIUM LIGHT THEME (Default) */
+    --bg-body: #f8fafc;
+    --bg-grad-start: #f8fafc;
+    --bg-grad-end: #e2e8f0;
+    --bg-glass: rgba(255, 255, 255, 0.85);
+    --bg-card: rgba(255, 255, 255, 0.65);
+    --bg-card-hover: rgba(255, 255, 255, 0.95);
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --text-inverse: #ffffff;
+    --border-glass: rgba(255, 255, 255, 0.6);
+    --border-subtle: rgba(0, 0, 0, 0.05);
+    --shadow-card: 0 10px 30px -5px rgba(59, 130, 246, 0.15);
+    --shadow-hover: 0 20px 40px -5px rgba(59, 130, 246, 0.25);
+    --accent-primary: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.5);
+  }
+
+  [data-theme="dark"] {
+    /* PREMIUM DARK THEME */
+    --bg-body: #0f172a;
+    --bg-grad-start: #0f172a;
+    --bg-grad-end: #1e293b;
+    --bg-glass: rgba(15, 23, 42, 0.85);
+    --bg-card: rgba(30, 41, 59, 0.6);
+    --bg-card-hover: rgba(30, 41, 59, 0.9);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-inverse: #1e293b;
+    --border-glass: rgba(255, 255, 255, 0.1);
+    --border-subtle: rgba(255, 255, 255, 0.05);
+    --shadow-card: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+    --shadow-hover: 0 20px 40px -5px rgba(0, 0, 0, 0.7);
+    --accent-primary: #60a5fa;
+    --accent-glow: rgba(96, 165, 250, 0.5);
+  }
+
+  /* TOGGLE BTN */
+  .theme-toggle {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glass);
+    color: var(--text-muted);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-card);
+    min-width: 40px;
+  }
+
+  .theme-toggle:hover {
+    background: var(--bg-card-hover);
+    color: var(--accent-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .theme-toggle i {
+    font-size: 18px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-block; /* Ensure transform works */
+  }
+
+  [data-theme="dark"] .theme-toggle i {
+    transform: rotate(360deg);
+  }
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  height: 100vh;
+  background: linear-gradient(135deg, var(--bg-grad-start) 0%, var(--bg-grad-end) 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  color: var(--text-main);
+}
+
+/* ANIMATED BACKGROUND PATTERN */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+  animation: drift 20s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(30px, 30px); }
+}
+
+/* HEADER */
+.header {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--text-main);
+  padding: 14px 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent,
+    #3b82f6 20%,
+    #06b6d4 40%,
+    #10b981 60%,
+    #8b5cf6 80%,
+    transparent
+  );
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.header-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-icon {
+  font-size: 32px;
+  animation: pulse 2s ease-in-out infinite;
+  display: flex;
+  align-items: center;
+  color: #60a5fa;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.header-title h1 {
+  font-size: 20px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--text-main), var(--accent-primary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+
+.header-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.recalc-btn {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recalc-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+}
+
+.clear-btn {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clear-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+}
+
+.logout-btn {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logout-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+}
+
+/* MAIN CONTAINER */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  overflow-y: hidden; /* Changed from auto to hidden so inner table scrolls */
+  overflow-x: hidden;
+  /* Removed fixed height to let flex: 1 fill the body */
+  display: flex;
+  flex-direction: column;
+}
+
+/* STATS CARDS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  padding: 16px 20px;
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(59, 130, 246, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(59, 130, 246, 0.1);
+}
+
+.stat-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.stat-icon i {
+  color: inherit;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--text-main);
+  line-height: 1;
+}
+.user-trust {
+  font-size: 16px;
+  font-weight: 700;
+  color: #374151;
+  opacity: 0.85;
+}
+.no-proof {
+  opacity: 0.6;
+}
+.reports-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.06);
+}
+
+
+.stat-pending { color: #f59e0b; }
+.stat-approved { color: #10b981; }
+.stat-rejected { color: #ef4444; }
+.stat-total { color: #60a5fa; }
+
+/* CONTROLS */
+.controls-section {
+  background: rgba(0, 57, 97, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.controls-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 300px;
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  padding: 14px 16px 14px 48px;
+  border-radius: 12px;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.search-input::placeholder {
+  color: #64748b;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.filter-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.filter-label {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+[data-theme="dark"] .filter-label {
+  color: #cbd5e1;
+}
+
+
+.filter-select {
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: #1e293b;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 150px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.filter-select:hover {
+  background: rgba(59, 130, 246, 0.05);
+  border-color: #3b82f6;
+}
+
+.filter-select option {
+  background: #ffffff;
+  color: #1e293b;
+}
+
+/* REPORTS TABLE */
+.reports-section {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  display: flex; /* NEW */
+  flex-direction: column; /* NEW */
+  flex: 1; /* NEW */
+}
+
+[data-theme="dark"] .reports-section {
+  background: #1a2f4d; /* Dark Blue background */
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+
+
+
+.reports-table th:last-child,
+.reports-table td:last-child {
+  width: 160px;
+  min-width: 160px;
+}
+.action-btn {
+  padding: 5px 8px;
+  font-size: 11px;
+  border-radius: 6px;
+  min-width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.section-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+[data-theme="dark"] .section-header {
+  border-bottom: 1px solid rgba(96, 165, 250, 0.2);
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-theme="dark"] .section-title {
+  color: #f1f5f9;
+}
+
+.bulk-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.bulk-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.approve-all {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.approve-all:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+
+.reject-all {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.reject-all:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+}
+.no-results {
+  height: 300px;              /* 👈 ADD */
+  display: flex;              /* 👈 ADD */
+  flex-direction: column;     /* 👈 ADD */
+  align-items: center;        /* 👈 ADD */
+  justify-content: center;    /* 👈 ADD */
+  text-align: center;
+  color: #64748b;
+}
+
+.table-container {
+  overflow-x: auto;
+  flex: 1; 
+  height: 100%; /* Ensure it fills parent */
+  min-height: 0; /* Allow shrinking below content size to enable scroll */
+  overflow-y: auto;
+  transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .table-container {
+  background: #1a2f4d; /* Dark Blue background */
+}
+
+
+.reports-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  background: white; /* Default Light */
+  transition: background-color 0.3s ease;
+}
+
+[data-theme="dark"] .reports-table {
+  background: #1a2f4d; /* Dark Blue instead of gray */
+}
+
+[data-theme="dark"] .reports-table tbody {
+  background: #1a2f4d; /* Dark Blue */
+}
+
+[data-theme="dark"] .reports-table tbody tr {
+  background: #1a2f4d; /* Dark Blue */
+}
+
+
+.reports-table thead {
+  background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .reports-table thead {
+  background: linear-gradient(135deg, #1e3a5f, #2d5a8f);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.reports-table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+  background: #f8fafc;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .reports-table th {
+  color: #cbd5e1;
+  background: #1e3a5f;
+  border-bottom: 2px solid rgba(96, 165, 250, 0.3);
+}
+
+.reports-table td {
+  padding: 10px 12px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  vertical-align: middle;
+}
+
+[data-theme="dark"] .reports-table td {
+  color: #f8fafc !important; /* Brighter white for better visibility */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+
+.reports-table tbody tr {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.reports-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.12);
+  transform: scale(1.001);
+}
+
+[data-theme="dark"] .reports-table tbody tr:hover {
+  background: rgba(96, 165, 250, 0.15);
+}
+
+.reports-table tbody tr.selected {
+  background: rgba(59, 130, 246, 0.2);
+  border-left: 3px solid #3b82f6;
+}
+
+.checkbox-cell {
+  width: 50px;
+}
+
+.custom-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #3b82f6;
+}
+
+.report-id {
+  font-weight: 700;
+  color: #60a5fa;
+}
+
+.location-text {
+  max-width: 140px;      /* MUST match column width */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+
+.severity-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.severity-low {
+  background: rgba(253, 230, 138, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.severity-medium {
+  background: rgba(249, 115, 22, 0.2);
+  color: #fb923c;
+  border: 1px solid rgba(249, 115, 22, 0.3);
+}
+
+.severity-high {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-pending {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.status-approved {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-rejected {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.timestamp {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.action-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.approve-btn {
+  background: #10b981;
+  color: white;
+}
+
+.approve-btn:hover {
+  background: #059669;
+  transform: scale(1.05);
+}
+
+.reject-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.reject-btn:hover {
+  background: #dc2626;
+  transform: scale(1.05);
+}
+
+.view-btn {
+  background: #3b82f6;
+  color: white;
+}
+
+.view-btn:hover {
+  background: #2563eb;
+  transform: scale(1.05);
+}
+
+.map-btn {
+  background: #8b5cf6;
+  color: white;
+}
+
+.map-btn:hover {
+  background: #7c3aed;
+  transform: scale(1.05);
+}
+
+/* NO RESULTS */
+.no-results {
+  padding: 60px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.no-results-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+}
+
+.no-results-text {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* SCROLLBAR */
+.table-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.6), rgba(37, 99, 235, 0.6));
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.8), rgba(37, 99, 235, 0.8));
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .controls-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-box {
+    width: 100%;
+  }
+}
+
+/* MAP MODAL */
+#mapModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 3000;
+  animation: fadeIn 0.3s ease;
+}
+
+#mapModalContent {
+  background: linear-gradient(135deg, #ffffff, #f8fafc);
+  width: 90%;
+  max-width: 1200px;
+  height: 85vh;
+  margin: 5vh auto;
+  border-radius: 20px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+  animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.map-modal-header {
+  padding: 20px 28px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 20px 20px 0 0;
+}
+
+.map-modal-header h3 {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+.reports-table {
+  width: 100%;
+  min-width: 1200px; /* prevents squishing */
+  table-layout: auto; /* 🔥 IMPORTANT */
+}
+/* User Trust */
+.reports-table th:nth-child(3),
+.reports-table td:nth-child(3) {
+  width: 90px;
+  text-align: center;
+}
+
+/* Coordinates */
+.reports-table th:nth-child(5),
+.reports-table td:nth-child(5) {
+  width: 150px;
+}
+
+/* Reported At */
+.reports-table th:nth-child(8),
+.reports-table td:nth-child(8) {
+  width: 160px;
+}
+
+
+
+.map-close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(90deg);
+}
+
+#previewMap {
+  flex: 1;
+  width: 100%;
+}
+
+/* IMAGE MODAL */
+#imageModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(8px);
+  z-index: 4000;
+  animation: fadeIn 0.3s ease;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+#imageModal.show {
+  display: flex;
+}
+
+.image-modal-content {
+  max-width: 90%;
+  max-height: 90vh;
+  position: relative;
+  animation: zoomIn 0.3s ease;
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-image {
+  max-width: 100%;
+  max-height: 85vh;
+  border-radius: 12px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+  object-fit: contain;
+}
+
+.image-close-btn {
+  position: absolute;
+  top: -15px;
+  right: -15px;
+  background: #dc2626;
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+}
+
+.image-close-btn:hover {
+  background: #b91c1c;
+  transform: rotate(90deg) scale(1.1);
+}
+
+.image-info {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 12px 24px;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.pending-only-btn {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pending-only-btn.active {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+}
+
+.pending-only-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.5);
+}
+/* Checkbox */
+.reports-table th:nth-child(1),
+.reports-table td:nth-child(1) {
+  width: 48px;
+}
+
+/* Report ID */
+.reports-table th:nth-child(2),
+.reports-table td:nth-child(2) {
+  width: 80px;
+}
+
+/* User Trust */
+.reports-table th:nth-child(3),
+.reports-table td:nth-child(3) {
+  width: 90px;
+  text-align: center;
+}
+
+/* Location column */
+.reports-table th:nth-child(4),
+.reports-table td:nth-child(4) {
+  width: 140px;          /* 👈 reduced from 180 */
+  max-width: 140px;
+}
+
+
+/* Coordinates */
+.reports-table th:nth-child(5),
+.reports-table td:nth-child(5) {
+  width: 160px;
+}
+
+/* Severity */
+.reports-table th:nth-child(6),
+.reports-table td:nth-child(6) {
+  width: 100px;
+}
+
+/* Status */
+.reports-table th:nth-child(7),
+.reports-table td:nth-child(7) {
+  width: 120px;
+}
+
+/* Reported At */
+.reports-table th:nth-child(8),
+.reports-table td:nth-child(8) {
+  width: 170px;
+}
+
+/* Proof */
+.reports-table th:nth-child(9),
+.reports-table td:nth-child(9) {
+  width: 70px;
+  text-align: center;
+}
+
+/* Waterlogged */
+.reports-table th:nth-child(10),
+.reports-table td:nth-child(10) {
+  width: 90px;
+  text-align: center;
+}
+
+/* Confidence */
+.reports-table th:nth-child(11),
+.reports-table td:nth-child(11) {
+  width: 70px;
+  text-align: center;
+}
+
+/* Actions */
+.reports-table th:nth-child(12),
+.reports-table td:nth-child(12) {
+  width: 160px;
+}
+
+.proof-thumb {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 2px solid rgba(59,130,246,0.4);
+  transition: transform 0.2s ease;
+}
+
+.proof-thumb:hover {
+  transform: scale(1.15);
+}
+
+.no-proof {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* IMAGE MODAL */
+.image-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.85);
+  backdrop-filter: blur(10px);
+  z-index: 5000;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-modal-content {
+  max-width: 80%;
+  max-height: 80%;
+}
+
+.image-modal-content img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.6);
+}
+.view-report-content {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 16px;
+  max-width: 520px;
+  width: 90%;
+  color: #1e293b;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.1);
+}
+
+.view-row {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+#viewImageContainer img {
+  margin-top: 10px;
+  max-width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.no-proof {
+  color: #94a3b8;
+  font-size: 13px;
+}
+.view-report-content {
+  background: #ffffff;
+  color: #1e293b;
+  padding: 24px;
+  border-radius: 16px;
+  max-width: 520px;
+  width: 90%;
+}
+
+#viewImageContainer img {
+  margin-top: 12px;
+  max-width: 100%;
+  border-radius: 12px;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-content">
+    <div class="header-left">
+      <div class="admin-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="header-title">
+        <h1>Admin Dashboard</h1>
+        <div class="header-subtitle">Waterlogging Report Management</div>
+      </div>
+    </div>
+    <div class="header-actions">
+
+      <button class="clear-btn" onclick="clearAllReports()">
+        <i class="fa-solid fa-trash"></i> Delete Rejected/Pending Reports From Database
+      </button>
+      <button class="delete-all-btn" onclick="deleteAllUserReports()" style="background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-triangle-exclamation"></i> Delete All Reports From Database
+      </button>
+      <button class="logout-btn" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+      
+      <!-- THEME TOGGLE -->
+      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode" onclick="toggleTheme()">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTAINER -->
+<div class="container">
+  
+  <!-- STATS CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+      <div class="stat-label">Pending</div>
+      <div class="stat-value stat-pending" id="pendingCount">0</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-check-circle"></i></div>
+      <div class="stat-label">Approved</div>
+      <div class="stat-value stat-approved" id="approvedCount">0</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-xmark-circle"></i></div>
+      <div class="stat-label">Rejected</div>
+      <div class="stat-value stat-rejected" id="rejectedCount">0</div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fa-solid fa-chart-bar"></i></div>
+      <div class="stat-label">Total Reports</div>
+      <div class="stat-value stat-total" id="totalCount">0</div>
+    </div>
+  </div>
+  
+  <!-- CONTROLS -->
+  <div class="controls-section">
+    <div class="controls-row">
+      <div class="search-box">
+        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input 
+          type="text" 
+          class="search-input" 
+          id="searchInput"
+          placeholder="Search by location, ID, or coordinates..."
+          oninput="filterReports()"
+        />
+      </div>
+      
+      <div class="filter-group">
+        <span class="filter-label">Status:</span>
+        <select class="filter-select" id="statusFilter" onchange="filterReports()">
+          <option value="all">All Reports</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <span class="filter-label">Severity:</span>
+        <select class="filter-select" id="severityFilter" onchange="filterReports()">
+          <option value="all">All Levels</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="filter-group">
+          <span class="filter-label">Sort By:</span>
+          <select id="sortFilter" class="filter-select" onchange="sortReports()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="reports">Most User Reports</option>
+            <option value="trust">Highest Trust Score</option>
+          </select>
+        </div>
+      <button class="pending-only-btn" onclick="togglePendingOnly()">
+        <i class="fa-solid fa-clock"></i> Pending Only
+      </button>
+
+    </div>
+  </div>
+  
+  <!-- REPORTS TABLE -->
+  <div class="reports-section">
+    <div class="section-header">
+      <div class="section-title"><i class="fa-solid fa-list"></i> Reported Locations</div>
+      <div class="bulk-actions">
+        <button class="bulk-btn approve-all" onclick="approveSelected()">
+          <i class="fa-solid fa-check"></i> Approve Selected
+        </button>
+        <button class="bulk-btn reject-all" onclick="rejectSelected()">
+          <i class="fa-solid fa-xmark"></i> Reject Selected
+        </button>
+        <button class="bulk-btn" onclick="removeSelected()" style="background:linear-gradient(135deg,#94a3b8,#64748b);color:white">
+          <i class="fa-solid fa-trash"></i> Remove Selected
+        </button>
+        <button class="bulk-btn" onclick="recalculateTrustScores()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+          <i class="fa-solid fa-rotate"></i> Recalc Trust
+        </button>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <table class="reports-table">
+        <thead>
+          <tr>
+            <th class="checkbox-cell">
+              <input type="checkbox" class="custom-checkbox" id="selectAll" onchange="toggleSelectAll()">
+            </th>
+            <th>Report ID</th>
+                <th>Trust Score</th>
+                <th>Location</th>
+                <th>Coordinates</th>
+                <th>Severity</th>
+                <th>User Reports</th>
+                <th>Status</th>
+                <th>Reported At</th>
+                <th>Proof</th>
+                <th>Waterlog</th>
+                <th>Conf.</th>
+                <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="reportsTableBody">
+          <!-- Reports will be populated here -->
+        </tbody>
+      </table>
+      
+      <div id="noResults" class="no-results" style="display: none;">
+        <div class="no-results-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <div class="no-results-text">No reports found</div>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+<!-- MAP MODAL -->
+<div id="mapModal" onclick="closeMapModal(event)">
+  <div id="mapModalContent" onclick="event.stopPropagation()">
+    <div class="map-modal-header">
+      <h3><i class="fa-solid fa-map"></i> Location Preview</h3>
+      <button class="map-close-btn" onclick="closeMapModal()">✕</button>
+    </div>
+    <div id="previewMap"></div>
+  </div>
+</div>
+
+<!-- IMAGE MODAL -->
+<div id="imageModal" onclick="closeImageModal()">
+  <div class="image-modal-content" onclick="event.stopPropagation()">
+    <button class="image-close-btn" onclick="closeImageModal()">✕</button>
+    <img id="modalImage" class="modal-image" src="" alt="Report Photo">
+    <div class="image-info" id="imageInfo">Photo Proof</div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<style>
+
+/* --- LOGIN MODAL FIXES --- */
+#loginModal {
+  display: flex !important; /* Force flex for centering if shown */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* Hide by default using inline style or JS, but ensure flex when active */
+#loginModal[style*="display: none"] {
+  display: none !important;
+}
+
+
+.login-container {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  animation: slideUp 0.4s ease-out;
+}
+
+.login-container h2 {
+  margin-bottom: 24px;
+  color: #1e293b !important; /* Force Dark Text */
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-family: inherit;
+  color: #1e293b !important; /* Force Dark Text */
+  background: white !important;
+}
+</style>
+
+<script>
+const API_BASE_URL = "http://127.0.0.1:5002";
+
+
+// Reports array - loaded from backend API
+let reports = [];
+let filteredReports = [];
+let allReportsFromDB = [];
+
+// Fetch reports from backend API on page load
+async function loadReportsFromAPI() {
+  try {
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      console.error('❌ NO TOKEN FOUND - Admin not logged in');
+      alert('⚠️ No authentication token. Please log in as admin first.');
+      window.location.href = 'index.html';
+      return;
+    }
+    
+    console.log('✅ Admin auth token found - fetching reports...');
+    
+    const res = await fetch(`${API_BASE_URL}/api/reports/admin`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (!res.ok) {
+      console.error(`❌ API Error: ${res.status} - ${res.statusText}`);
+      throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    }
+    
+    const data = await res.json();
+    console.log('✅ Reports fetched from API:', data);
+    
+    // Map backend report format to UI format
+allReportsFromDB = data.map(report => ({
+  id: String(report.id),
+  location: report.location || 'Unknown',
+  lat: report.latitude || 0,
+  lng: report.longitude || 0,
+
+  severity: (report.severity || 'MEDIUM').toLowerCase(),
+  status: report.is_rejected
+    ? 'rejected'
+    : report.is_approved
+    ? 'approved'
+    : 'pending',
+
+  image:
+    report.image
+      ? report.image
+      : null,
+
+  processedImage:
+    report.processed_image
+      ? report.processed_image
+      : null,
+
+  isWaterlogged:
+    typeof report.is_waterlogged === 'boolean'
+      ? report.is_waterlogged
+      : null,
+
+  confidenceScore:
+    typeof report.confidence_score === 'number'
+      ? report.confidence_score
+      : null,
+
+  timestamp: report.createdAt
+    ? new Date(report.createdAt).toLocaleString()
+    : '—',
+
+  userId: report.user_id,
+
+  reportCount: report.reportCount || 1,
+
+  userTrustScore:
+    report.user && report.user.trust_score != null
+      ? Number(report.user.trust_score)
+      : 0
+}));
+reports = [...allReportsFromDB];
+filteredReports = [...allReportsFromDB];
+
+updateStats();
+renderReports();
+
+  } catch (err) {
+    console.error('❌ Failed to load reports:', err);
+    alert('❌ Failed to load reports');
+  }
+}
+// Load on page load
+window.addEventListener('load', loadReportsFromAPI);
+
+let selectedReports = new Set();
+
+let previewMap = null;
+
+function updateStats() {
+  const pending = reports.filter(r => r.status === 'pending').length;
+  const approved = reports.filter(r => r.status === 'approved').length;
+  const rejected = reports.filter(r => r.status === 'rejected').length;
+  
+  document.getElementById('pendingCount').textContent = pending;
+  document.getElementById('approvedCount').textContent = approved;
+  document.getElementById('rejectedCount').textContent = rejected;
+  document.getElementById('totalCount').textContent = reports.length;
+}
+
+function renderReports() {
+  const tbody = document.getElementById('reportsTableBody');
+  const noResults = document.getElementById('noResults');
+
+  if (!filteredReports.length) {
+    tbody.innerHTML = '';
+    noResults.style.display = 'block';
+    return;
+  }
+
+  noResults.style.display = 'none';
+
+  tbody.innerHTML = filteredReports.map(report => {
+    const locationText = report.location || report.locationName || '—';
+
+    const coordsText =
+      typeof report.lat === 'number' && typeof report.lng === 'number'
+        ? `${report.lat.toFixed(4)}, ${report.lng.toFixed(4)}`
+        : '—';
+
+    return `
+      <tr onclick="toggleRowSelection('${report.id}', event)">
+        <td class="checkbox-cell">
+          <input type="checkbox"
+                 class="custom-checkbox"
+                 ${selectedReports.has(report.id) ? 'checked' : ''}
+                 onclick="event.stopPropagation()"
+                 onchange="toggleReportSelection('${report.id}')">
+        </td>
+
+        <td class="report-id">${report.id}</td>
+
+        <td>
+<span class="user-trust">
+  ${Math.round(report.userTrustScore)}%
+</span>
+
+        </td>
+
+<td>
+  <span class="location-text" title="${locationText}">
+    ${locationText}
+  </span>
+</td>
+
+        <td>${coordsText}</td>
+
+        <td>
+          <span class="severity-badge severity-${report.severity}">
+            ${report.severity}
+          </span>
+        </td>
+
+        <td style="text-align: center; font-weight: 800; color: #60a5fa;">
+          ${report.reportCount}
+        </td>
+
+        <td>
+          <span class="status-badge status-${report.status}">
+            ${report.status}
+          </span>
+        </td>
+
+        <td class="timestamp">${report.timestamp || '—'}</td>
+
+<td>
+  ${report.processedImage ? `
+    <img 
+      src="${report.processedImage}"
+      class="proof-thumb"
+      onclick="viewImage('${report.id}', event)"
+      title="Processed Image"
+    />
+  ` : report.image ? `
+    <img 
+      src="${report.image}"
+      class="proof-thumb"
+      onclick="viewImage('${report.id}', event)"
+      title="Original Image"
+    />
+  ` : '<span class="no-proof">—</span>'}
+</td>
+
+        <td>
+          ${typeof report.isWaterlogged === 'boolean' ? (report.isWaterlogged ? '<span style="color: #0ea5a4; font-weight: 700;">YES</span>' : '<span style="color: #ef4444; font-weight: 700;">NO</span>') : '<span class="no-proof">—</span>'}
+        </td>
+        <td>
+  ${
+    typeof report.confidenceScore === 'number'
+      ? `<span style="
+          font-weight: 800;
+          color: ${
+            report.confidenceScore >= 0.8
+              ? '#22c55e'
+              : report.confidenceScore >= 0.5
+              ? '#f59e0b'
+              : '#ef4444'
+          };
+        ">
+          ${(report.confidenceScore * 100).toFixed(1)}%
+        </span>`
+      : '<span class="no-proof">—</span>'
+  }
+</td>
+
+
+
+        <td>
+          <div class="action-buttons">
+            ${report.status === 'pending' ? `
+              <button class="action-btn approve-btn"
+                      onclick="approveReport('${report.id}', event)">✓</button>
+              <button class="action-btn reject-btn"
+                      onclick="rejectReport('${report.id}', event)">✗</button>
+            ` : ''}
+            <button class="action-btn map-btn"
+                    onclick="showMapPreview('${report.id}', event)">📍</button>
+            <button class="action-btn view-btn"
+                    onclick="viewReport('${report.id}', event)">👁</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+let pendingOnly = false;
+
+function togglePendingOnly() {
+  pendingOnly = !pendingOnly;
+
+  const btn = document.querySelector('.pending-only-btn');
+  btn.classList.toggle('active', pendingOnly);
+
+  if (pendingOnly) {
+    filteredReports = reports.filter(r => r.status === 'pending');
+  } else {
+    filteredReports = [...reports];
+  }
+
+  renderReports();
+}
+
+
+
+
+function filterReports() {
+  const searchTerm =
+    document.getElementById('searchInput').value.toLowerCase();
+
+  const statusFilter =
+    document.getElementById('statusFilter').value;
+
+  const severityFilter =
+    document.getElementById('severityFilter').value;
+
+  filteredReports = reports.filter(report => {
+
+    const locationText =
+      (report.location || report.locationName || '').toLowerCase();
+
+    const coordsText =
+      typeof report.lat === 'number' && typeof report.lng === 'number'
+        ? `${report.lat.toFixed(4)}, ${report.lng.toFixed(4)}`
+        : '';
+
+    const matchesSearch =
+      locationText.includes(searchTerm) ||
+      report.id.toLowerCase().includes(searchTerm) ||
+      coordsText.includes(searchTerm);
+
+    const matchesStatus =
+      statusFilter === 'all' || report.status === statusFilter;
+
+    const matchesSeverity =
+      severityFilter === 'all' || report.severity === severityFilter;
+
+    return matchesSearch && matchesStatus && matchesSeverity;
+  });
+
+  /* ✅ ADD THIS PART */
+  const noResults = document.getElementById('noResults');
+  const textEl = noResults.querySelector('.no-results-text');
+
+  if (filteredReports.length === 0) {
+    textEl.textContent =
+      statusFilter === 'pending'
+        ? 'No pending reports 🎉'
+        : 'No reports found';
+  }
+
+  renderReports();
+}
+
+function sortReports() {
+  const sortBy = document.getElementById('sortFilter').value;
+  
+  filteredReports.sort((a, b) => {
+    switch (sortBy) {
+      case 'newest':
+        return new Date(b.timestamp) - new Date(a.timestamp);
+      case 'oldest':
+        return new Date(a.timestamp) - new Date(b.timestamp);
+      case 'reports':
+        return b.reportCount - a.reportCount;
+      case 'trust':
+        return b.userTrustScore - a.userTrustScore;
+      default:
+        return 0;
+    }
+  });
+  
+  renderReports();
+}
+
+function toggleSelectAll() {
+  const selectAll = document.getElementById('selectAll');
+  
+  if (selectAll.checked) {
+    filteredReports.forEach(report => selectedReports.add(report.id));
+  } else {
+    selectedReports.clear();
+  }
+  
+  renderReports();
+}
+
+function toggleReportSelection(reportId) {
+  if (selectedReports.has(reportId)) {
+    selectedReports.delete(reportId);
+  } else {
+    selectedReports.add(reportId);
+  }
+  
+  document.getElementById('selectAll').checked = 
+    selectedReports.size === filteredReports.length && filteredReports.length > 0;
+  
+  renderReports();
+}
+
+function toggleRowSelection(reportId, event) {
+  if (event.target.tagName !== 'BUTTON' && event.target.type !== 'checkbox') {
+    toggleReportSelection(reportId);
+  }
+}
+
+async function approveReport(reportId, event) {
+  if (event) event.stopPropagation();
+  const report = reports.find(r => r.id === reportId);
+  if (!report) return;
+  
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_BASE_URL}/api/reports/${reportId}/approve`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    
+    const result = await res.json();
+    console.log(`✅ Report ${reportId} approved on backend`);
+    
+    report.status = 'approved';
+    updateStats();
+    renderReports();
+    showNotification(`✅ Report ${reportId} approved successfully`, 'success');
+  } catch (err) {
+    console.error('❌ Approval failed:', err);
+    showNotification(`❌ Approval failed: ${err.message}`, 'error');
+  }
+}
+
+async function recalculateTrustScores() {
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_BASE_URL}/api/reports/recalculate-trust`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    
+    const result = await res.json();
+    console.log('✅ Trust scores recalculated:', result);
+    showNotification(`✅ ${result.message}`, 'success');
+    
+    // Reload reports to get updated trust scores
+    await loadReportsFromAPI();
+  } catch (err) {
+    console.error('❌ Recalculation failed:', err);
+    showNotification(`❌ Recalculation failed: ${err.message}`, 'error');
+  }
+}
+
+async function clearAllReports() {
+  const confirmed = confirm('⚠️ WARNING: This will permanently delete all PENDING and REJECTED reports. Approved reports will be preserved. This action cannot be undone. Are you sure?');
+
+  if (!confirmed) return;
+
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_BASE_URL}/api/reports/clear-all`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const result = await res.json();
+    console.log('✅ All reports cleared:', result);
+    showNotification(`✅ ${result.message}`, 'success');
+
+    // Reload reports (should be empty now)
+    await loadReportsFromAPI();
+  } catch (err) {
+    console.error('❌ Clear failed:', err);
+    showNotification(`❌ Clear failed: ${err.message}`, 'error');
+  }
+}
+
+async function deleteAllUserReports() {
+  const confirmed = confirm('⛔ DANGER ZONE: This will delete ALL reports submitted by USERS (Approved, Pending, and Rejected). Only seeded system data will remain. ALL user trust scores will be reset to 0. This cannot be undone. Are you REALLY sure?');
+
+  if (!confirmed) return;
+
+  // Double confirmation for safety
+  if (!confirm('Final Confirmation: Type OK to proceed? (Just clicking OK is enough)')) return;
+
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API_BASE_URL}/api/reports/delete-all-user-reports`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const result = await res.json();
+    console.log('🔥 All user reports deleted:', result);
+    showNotification(`🔥 ${result.message}`, 'success');
+
+    await loadReportsFromAPI();
+  } catch (err) {
+    console.error('❌ Delete failed:', err);
+    showNotification(`❌ Delete failed: ${err.message}`, 'error');
+  }
+}
+
+function addToGeoJSON(report) {
+  // In a real application, this would make an API call to update the GeoJSON file
+  // For demo purposes, we'll show that it's been approved
+  console.log('Adding to GeoJSON:', {
+    type: 'Feature',
+    properties: {
+      Location_Road: report.location || report.locationName || 'Unknown',
+      Risk: report.severity.charAt(0).toUpperCase() + report.severity.slice(1)
+    },
+    geometry: {
+      type: 'Point',
+      coordinates: [report.lng, report.lat]
+    }
+  });
+  
+  // Store approved locations separately
+  let approvedLocations = JSON.parse(localStorage.getItem('approvedLocations') || '[]');
+  approvedLocations.push({
+    id: report.id,
+    location: report.location || report.locationName || 'Unknown',
+    lat: report.lat,
+    lng: report.lng,
+    severity: report.severity,
+    timestamp: report.timestamp
+  });
+  localStorage.setItem('approvedLocations', JSON.stringify(approvedLocations));
+}
+
+function rejectReport(reportId, event) {
+  if (event) event.stopPropagation();
+  const report = reports.find(r => r.id === reportId);
+  if (!report) return;
+  
+  // Call backend API to reject report
+  try {
+    const token = localStorage.getItem('token');
+    fetch(`${API_BASE_URL}/api/reports/${reportId}/reject`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then(result => {
+      console.log(`✅ Report ${reportId} rejected on backend`);
+      report.status = 'rejected';
+      updateStats();
+      renderReports();
+      showNotification(`❌ Report ${reportId} rejected`, 'error');
+    })
+    .catch(err => {
+      console.error('❌ Rejection failed:', err);
+      showNotification(`❌ Rejection failed: ${err.message}`, 'error');
+    });
+  } catch (err) {
+    console.error('❌ Error:', err);
+    showNotification(`❌ Error: ${err.message}`, 'error');
+  }
+}
+
+function viewReport(reportId, event) {
+  if (event) event.stopImmediatePropagation();
+
+
+  const report = reports.find(r => r.id === reportId);
+  if (!report) return;
+
+  document.getElementById('viewLocation').textContent =
+  report.location || report.locationName || '—';
+
+  document.getElementById('viewCoords').textContent =
+    `${report.lat.toFixed(5)}, ${report.lng.toFixed(5)}`;
+  document.getElementById('viewSeverity').textContent = report.severity || '—';
+  document.getElementById('viewTime').textContent = report.timestamp || '—';
+
+  const container = document.getElementById('viewImageContainer');
+  container.innerHTML = '';
+
+  // show original image
+  // show processed image if available, otherwise original
+  container.innerHTML = '';
+
+  if (report.processedImage) {
+    const proc = document.createElement('img');
+    proc.src = report.processedImage;
+    proc.style.border = '2px solid #f97316';
+    container.appendChild(proc);
+  } else if (report.image) {
+    const orig = document.createElement('img');
+    orig.src = report.image;
+    container.appendChild(orig);
+  } else {
+    container.innerHTML = '<span class="no-proof">No image uploaded</span>';
+  }
+
+  const flag = document.getElementById('viewWaterloggedFlag');
+  if (flag) {
+    flag.textContent = typeof report.isWaterlogged === 'boolean' ? (report.isWaterlogged ? 'YES' : 'NO') : '—';
+    flag.style.color = report.isWaterlogged ? '#0ea5a4' : '#ef4444';
+  }
+
+  document.getElementById('viewReportModal').style.display = 'flex';
+}
+
+function closeViewReportModal() {
+  document.getElementById('viewReportModal').style.display = 'none';
+}
+
+
+function viewImage(reportId, event) {
+  event.stopPropagation();
+  const report = reports.find(r => r.id === reportId);
+  if (!report) return;
+
+  const imgSrc = report.processedImage || report.image;
+  if (!imgSrc) return;
+
+  document.getElementById('modalImage').src = imgSrc;
+  const infoEl = document.getElementById('imageInfo');
+  if (infoEl) {
+    if (report.processedImage) {
+      infoEl.textContent = `Processed Image - Waterlogged: ${report.isWaterlogged ? 'Yes' : (report.isWaterlogged === false ? 'No' : 'Unknown')}`;
+    } else {
+      infoEl.textContent = 'Photo Proof';
+    }
+  }
+
+  document.getElementById('imageModal').style.display = 'flex';
+}
+
+
+function showMapPreview(reportId, event) {
+  if (event) event.stopPropagation();
+  const report = reports.find(r => r.id === reportId);
+  if (!report) return;
+  
+  const modal = document.getElementById('mapModal');
+  modal.style.display = 'block';
+  
+  // Initialize map if not already done
+  if (!previewMap) {
+    previewMap = L.map('previewMap').setView([report.lat, report.lng], 15);
+    
+    L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+      { 
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }
+    ).addTo(previewMap);
+  } else {
+    previewMap.setView([report.lat, report.lng], 15);
+  }
+  
+  // Clear existing markers
+  previewMap.eachLayer(layer => {
+    if (layer instanceof L.CircleMarker) {
+      previewMap.removeLayer(layer);
+    }
+  });
+  
+  // Add marker for the report
+  const severityColors = {
+    'low': '#fde68a',
+    'medium': '#f97316',
+    'high': '#dc2626'
+  };
+  
+  const severityIcons = {
+    'low': '⚠️',
+    'medium': '🟠',
+    'high': '🔴'
+  };
+  
+  L.circleMarker([report.lat, report.lng], {
+    radius: 12,
+    fillColor: severityColors[report.severity] || '#f97316',
+    fillOpacity: 0.8,
+    color: "#ffffff",
+    weight: 3
+  }).addTo(previewMap)
+    .bindPopup(
+      `<div style="font-family: Inter, sans-serif; padding: 12px;">
+        <h4 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px; font-weight: 700;">${severityIcons[report.severity]} ${report.location || report.locationName || '—'}</h4>
+        <p style="margin: 0 0 4px 0; color: #64748b; font-size: 14px;"><b>ID:</b> ${report.id}</p>
+        <p style="margin: 0 0 4px 0; color: #64748b; font-size: 14px;"><b>Severity:</b> ${report.severity.toUpperCase()}</p>
+        <p style="margin: 0 0 4px 0; color: #64748b; font-size: 14px;"><b>Status:</b> ${report.status.toUpperCase()}</p>
+        <p style="margin: 0; color: #94a3b8; font-size: 12px;">${report.timestamp}</p>
+      </div>`
+    )
+    .openPopup();
+  
+  // Force map to refresh
+  setTimeout(() => {
+    previewMap.invalidateSize();
+  }, 100);
+}
+
+function closeMapModal(e) {
+  if (e && e.target.id !== 'mapModal') return;
+  document.getElementById('mapModal').style.display = 'none';
+}
+
+function approveSelected() {
+  if (selectedReports.size === 0) {
+    showNotification('⚠️ Please select reports to approve', 'warning');
+    return;
+  }
+  
+  const count = selectedReports.size;
+  const token = localStorage.getItem('token');
+  
+  // Approve each selected report via API
+  const approvePromises = Array.from(selectedReports).map(reportId => {
+    return fetch(`${API_BASE_URL}/api/reports/${reportId}/approve`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(res => {
+      if (res.ok) {
+        const report = reports.find(r => r.id === reportId);
+        if (report) {
+          report.status = 'approved';
+          addToGeoJSON(report);
+        }
+      }
+      return res.ok;
+    });
+  });
+  
+  Promise.all(approvePromises).then(results => {
+    const succeededCount = results.filter(r => r).length;
+    
+    selectedReports.clear();
+    updateStats();
+    renderReports();
+    showNotification(`✅ ${succeededCount}/${count} report(s) approved successfully`, 'success');
+  }).catch(err => {
+    console.error('❌ Bulk approval failed:', err);
+    showNotification(`❌ Bulk approval failed: ${err.message}`, 'error');
+  });
+}
+
+function rejectSelected() {
+  if (selectedReports.size === 0) {
+    showNotification('⚠️ Please select reports to reject', 'warning');
+    return;
+  }
+  
+  const count = selectedReports.size;
+  const token = localStorage.getItem('token');
+  
+  // Reject each selected report via API
+  const rejectPromises = Array.from(selectedReports).map(reportId => {
+    return fetch(`${API_BASE_URL}/api/reports/${reportId}/reject`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(res => {
+      if (res.ok) {
+        const report = reports.find(r => r.id === reportId);
+        if (report) {
+          report.status = 'rejected';
+        }
+      }
+      return res.ok;
+    });
+  });
+  
+  Promise.all(rejectPromises).then(results => {
+    const succeededCount = results.filter(r => r).length;
+    
+    selectedReports.clear();
+    updateStats();
+    renderReports();
+    showNotification(`❌ ${succeededCount}/${count} report(s) rejected`, 'error');
+  }).catch(err => {
+    console.error('❌ Bulk rejection failed:', err);
+    showNotification(`❌ Bulk rejection failed: ${err.message}`, 'error');
+  });
+}
+
+function removeSelected() {
+  if (selectedReports.size === 0) {
+    showNotification('⚠️ Please select reports to remove', 'warning');
+    return;
+  }
+
+  // NOTE: This action only removes reports from the admin UI (client-side view).
+  // It does NOT delete anything from the server/database (Render).
+  if (!confirm('Remove selected reports from view? This will NOT delete them from the server/database.')) return;
+
+  const count = selectedReports.size;
+
+  // Remove selected reports from the in-memory list
+  selectedReports.forEach(reportId => {
+    const idx = reports.findIndex(r => r.id === reportId);
+    if (idx !== -1) reports.splice(idx, 1);
+  });
+
+  // Clear selection and refresh
+  selectedReports.clear();
+  filteredReports = [...reports];
+  updateStats();
+  renderReports();
+
+  showNotification(`🗑️ ${count} report(s) removed from view`, 'info');
+}
+
+function showNotification(message, type) {
+  alert(message);
+}
+
+function logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    localStorage.removeItem('token');
+    console.log('🚪 Admin logged out');
+    window.location.href = 'index.html';
+  }
+}
+
+
+function closeImageModal() {
+  document.getElementById('imageModal').style.display = 'none';
+}
+
+
+function closeViewReportModal() {
+  document.getElementById('viewReportModal').style.display = 'none';
+}
+
+
+// Initialize
+updateStats();
+renderReports();
+
+function deleteAllUserReports() {
+  if (!confirm('⚠️ DANGER ZONE ⚠️\n\nAre you sure you want to DELETE ALL USER REPORTS?\n\nThis action cannot be undone. All user submissions, trust scores, and statistics will be wiped.\n\nOnly official GeoJSON data will remain.')) {
+    return;
+  }
+
+  const verification = prompt("To confirm, please type 'DELETE' (all caps):");
+  if (verification !== 'DELETE') {
+    alert("Deletion cancelled. Verification code didn't match.");
+    return;
+  }
+
+  const token = localStorage.getItem('token');
+  
+  // Show loading state
+  const btn = document.querySelector('.delete-all-btn');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...';
+  btn.disabled = true;
+
+  fetch(`${API_BASE_URL}/api/reports/delete-all-user-reports`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(async res => {
+    let data;
+    try {
+      data = await res.json();
+    } catch (e) {
+      data = { message: res.statusText };
+    }
+    
+    if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+    return data;
+  })
+  .then(data => {
+    showNotification('✅ All user reports deleted successfully', 'success');
+    updateStats(); // Refresh stats
+    renderReports(); // Refresh table
+  })
+  .catch(err => {
+    console.error('Delete failed:', err);
+    showNotification(`❌ Delete failed: ${err.message}`, 'error');
+  })
+  .finally(() => {
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  });
+}
+
+// =========================================
+// THEME & MAP TILE LOGIC
+// =========================================
+
+let adminTileLayer = null; // We'll store the layer reference here if possible
+
+const getPreferredTheme = () => {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme) return savedTheme;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
+const updateAdminMapTiles = (theme) => {
+  // Try to find the map instance. In admin.html, it's 'previewMap' (global var line 1418)
+  if (typeof previewMap !== 'undefined' && previewMap) {
+    // If we have a reference to the layer, remove it first? 
+    // Actually, Leaflet tileLayers are easier to just setUrl if we have the var.
+    // If we don't have the layer var, we might need to find it in the map layers.
+    
+    const lightUrl = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+    const darkUrl = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+    const newUrl = theme === 'dark' ? darkUrl : lightUrl;
+
+    // Iterate through layers to find the TileLayer
+    let found = false;
+    previewMap.eachLayer((layer) => {
+        if (layer instanceof L.TileLayer) {
+            layer.setUrl(newUrl);
+            found = true;
+        }
+    });
+    
+    if (!found) {
+       // If no tile layer found, add the appropriate one
+       L.tileLayer(newUrl, { 
+         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+         subdomains: 'abcd',
+         maxZoom: 19 
+       }).addTo(previewMap);
+    }
+  }
+};
+
+const setTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('theme', theme);
+  
+  // Update Toggle Icon
+  const toggleIcon = document.querySelector('.theme-toggle i');
+  if (toggleIcon) {
+      if (theme === 'dark') {
+          toggleIcon.classList.remove('fa-moon');
+          toggleIcon.classList.add('fa-sun');
+      } else {
+          toggleIcon.classList.remove('fa-sun');
+          toggleIcon.classList.add('fa-moon');
+      }
+  }
+  
+  // Update Map Tiles if map exists
+  updateAdminMapTiles(theme);
+};
+
+const toggleTheme = () => {
+  const currentTheme = document.documentElement.getAttribute('data-theme');
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  setTheme(newTheme);
+};
+
+// Initialize Theme
+setTheme(getPreferredTheme());
+
+</script>
+
+<!-- VIEW REPORT MODAL -->
+<div id="viewReportModal" class="image-modal" onclick="closeViewReportModal()">
+  <div class="view-report-content" onclick="event.stopPropagation()">
+
+    <h3 style="margin-bottom: 16px;"><i class="fa-solid fa-file-lines"></i> Report Details</h3>
+
+    <div class="view-row">
+      <strong>Location:</strong>
+      <span id="viewLocation">—</span>
+    </div>
+
+    <div class="view-row">
+      <strong>Coordinates:</strong>
+      <span id="viewCoords">—</span>
+    </div>
+
+    <div class="view-row">
+      <strong>Severity:</strong>
+      <span id="viewSeverity">—</span>
+    </div>
+
+    <div class="view-row">
+      <strong>Reported At:</strong>
+      <span id="viewTime">—</span>
+    </div>
+
+    <div class="view-row">
+      <strong>Photo Proof:</strong>
+      <div id="viewImageContainer">
+        <span class="no-proof">No image uploaded</span>
+      </div>
+    </div>
+
+    <div class="view-row">
+      <strong>Waterlogged:</strong>
+      <span id="viewWaterloggedFlag">—</span>
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+function viewProcessedImage(reportId, event) {
+  // New behavior: delegate to viewImage which prefers processedImage automatically
+  if (event) event.stopPropagation();
+  viewImage(reportId, event);
+}
+</script>
+
+
+
+
+</body>
+
+</html>
+

@@ -1,0 +1,3160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Waterlogging Monitoring System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* PREMIUM VARIABLES & THEME SETUP */
+    :root {
+      /* PREMIUM LIGHT THEME (Default) */
+      --bg-body: #f8fafc;
+      --bg-grad-start: #f8fafc;
+      --bg-grad-end: #e2e8f0;
+      --bg-glass: rgba(255, 255, 255, 0.85);
+      --bg-card: rgba(255, 255, 255, 0.65);
+      --bg-card-hover: rgba(255, 255, 255, 0.95);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+      --border-glass: rgba(255, 255, 255, 0.6);
+      --border-subtle: rgba(0, 0, 0, 0.05);
+      --shadow-card: 0 10px 30px -5px rgba(59, 130, 246, 0.15);
+      --shadow-hover: 0 20px 40px -5px rgba(59, 130, 246, 0.25);
+      --accent-primary: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.5);
+      --login-bg: #0b1630;
+
+      /* SPECIFIC WHY SECTION VARS */
+      --bg-why-section: #ffffff;
+      /* Explicit White */
+      --bg-card-blue: rgba(59, 130, 246, 0.30);
+      /* Stronger Blue Tint */
+      --border-card-blue: rgba(59, 130, 246, 0.5);
+    }
+
+    [data-theme="dark"] {
+      /* PREMIUM DARK THEME */
+      --bg-body: #0f172a;
+      --bg-grad-start: #0f172a;
+      --bg-grad-end: #1e293b;
+      --bg-glass: rgba(15, 23, 42, 0.85);
+      --bg-card: rgba(30, 41, 59, 0.6);
+      --bg-card-hover: rgba(30, 41, 59, 0.9);
+
+      /* SPECIFIC WHY SECTION VARS (Dark) */
+      --bg-why-section: #03050f;
+      /* Gray (Slate 800) */
+      --bg-card-blue: rgba(30, 58, 138, 0.5);
+      /* Distinct Deep Blue */
+      --border-card-blue: rgba(96, 165, 250, 0.3);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-inverse: #1e293b;
+      --border-glass: rgba(255, 255, 255, 0.1);
+      --border-subtle: rgba(255, 255, 255, 0.05);
+      --shadow-card: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+      --shadow-hover: 0 20px 40px -5px rgba(0, 0, 0, 0.7);
+      --accent-primary: #60a5fa;
+      --accent-glow: rgba(96, 165, 250, 0.5);
+      --login-bg: #1e293b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-grad-start) 0%, var(--bg-grad-end) 100%);
+      overflow-x: hidden;
+      position: relative;
+      opacity: 0;
+      animation: pageFadeIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      color: var(--text-main);
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+
+    @keyframes pageFadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* SMOOTH REVEAL ANIMATION CLASSES */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px) scale(0.98);
+      transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Staggered delays for children */
+    .delay-100 {
+      transition-delay: 0.1s;
+    }
+
+    .delay-200 {
+      transition-delay: 0.2s;
+    }
+
+    .delay-300 {
+      transition-delay: 0.3s;
+    }
+
+    /* 3D TILT EFFECT CSS */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transform: perspective(1000px);
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 20px 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .nav-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .logo-icon {
+      font-size: 36px;
+      animation: pulse 2s ease-in-out infinite;
+      /* Default Emoji Color */
+    }
+
+    /* Light Mode: Flat Color Trick for Emoji */
+    html:not([data-theme="dark"]) .logo-icon {
+      color: transparent !important;
+      text-shadow: 0 0 0 #3b82f6 !important;
+      /* Brand Blue Silhouette */
+    }
+
+    html:not([data-theme="dark"]) .footer-logo .logo-icon {
+      color: transparent !important;
+      text-shadow: 0 0 0 #3b82f6 !important;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    .logo-text {
+      background: linear-gradient(90deg, #ffffff, #3b82f6);
+      /* White to Blue */
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 800;
+    }
+
+    /* Light Mode: Blue to Darker Blue Gradient for visibility */
+    html:not([data-theme="dark"]) .logo-text {
+      background: linear-gradient(90deg, #2563eb, #1e40af);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Light Mode: Flat Blue Silhouette */
+    html:not([data-theme="dark"]) .logo-icon {
+      color: transparent !important;
+      text-shadow: 0 0 0 #3b82f6 !important;
+    }
+
+    /* Dark Mode: Pure White Icon */
+    html[data-theme="dark"] .logo-icon {
+      filter: brightness(0) invert(1);
+    }
+
+    html:not([data-theme="dark"]) .footer-logo .logo-icon {
+      color: transparent !important;
+      text-shadow: 0 0 0 #3b82f6 !important;
+    }
+
+    .nav-links {
+      /* Removed absolute centering to align right via flex container */
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* CONTAINER (Keeps menu attached to button) */
+    .lang-dropdown-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    /* THE BUTTON (Updated with Arrow) */
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      color: #64748b;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      min-width: 80px;
+      justify-content: space-between;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .chevron-icon {
+      font-size: 10px;
+      opacity: 0.7;
+      transition: transform 0.3s ease;
+    }
+
+    /* THE HIDDEN MENU */
+    .lang-menu {
+      display: none;
+      /* Hidden by default */
+      position: absolute;
+      top: 120%;
+      /* Pushes it just below the button */
+      right: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 5px;
+      min-width: 120px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    /* Show menu when active */
+    .lang-menu.show {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    /* MENU OPTIONS */
+    .lang-option {
+      padding: 10px 15px;
+      color: #cbd5e1;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s;
+    }
+
+    .lang-option:hover {
+      background: rgba(59, 130, 246, 0.2);
+      color: white;
+    }
+
+    /* ROTATE ARROW WHEN OPEN */
+    .lang-dropdown-container.active .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* LANGUAGE BUTTON (Transparent/Ghost) */
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    /* LOGIN BUTTON (Primary Style) */
+    .nav-login-btn {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+    }
+
+    /* RESPONSIVE: Hide Links on Small Screens */
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+        /* Hide center links on tablet/mobile */
+      }
+    }
+
+    /* THEME TOGGLE BTN */
+    .theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      color: var(--text-muted);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-sm);
+      margin-left: 12px;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-card-hover);
+      color: var(--accent-primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .theme-toggle i {
+      font-size: 18px;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] .theme-toggle i {
+      transform: rotate(360deg);
+    }
+
+    /* HERO SECTION */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 40px 60px;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      max-width: 1200px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 8px 20px;
+      border-radius: 50px;
+      color: #60a5fa;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .hero h1 {
+      font-size: 64px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 24px;
+      line-height: 1.2;
+      letter-spacing: -2px;
+    }
+
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradient-shift 3s ease infinite;
+      background-size: 200% 200%;
+    }
+
+    @keyframes gradient-shift {
+
+      0%,
+      100% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    .hero-description {
+      font-size: 20px;
+      color: var(--text-muted);
+      margin-bottom: 48px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    /* FEATURE CARDS */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 60px;
+      max-width: 1000px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .feature-description {
+      position: relative;
+      z-index: 100;
+      max-width: 900px;
+      margin: 50px auto 0;
+      font-size: 18px;
+      line-height: 1.7;
+      color: #ffffff;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-description img.feature-img {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .feature-description.fade {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 32px 24px;
+      border-radius: 16px;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(59, 130, 246, 0.4);
+      transform: translateY(-8px);
+      box-shadow: 0 12px 40px rgba(59, 130, 246, 0.2);
+    }
+
+    .feature-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    /* LOGIN BUTTONS */
+    .login-section {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      padding: 18px 36px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .login-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .login-btn:hover::before {
+      width: 400px;
+      height: 400px;
+    }
+
+    .user-login {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: rgb(255, 255, 255);
+      border: none;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+    }
+
+    .user-login:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(59, 130, 246, 0.6);
+    }
+
+
+
+    .admin-login {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: white;
+      border: none;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.4);
+    }
+
+    .admin-login:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(220, 38, 38, 0.6);
+    }
+
+    .guest-login {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: rgb(255, 255, 255);
+      border: none;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+
+    .guest-login:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.55);
+    }
+
+    .btn-icon {
+      font-size: 24px;
+
+    }
+
+    .login-popup {
+      display: none;
+      /* 🔴 REQUIRED */
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .login-box {
+      background: #0b1630;
+      padding: 30px;
+      border-radius: 14px;
+      width: 350px;
+    }
+
+    /* WHY SECTION STYLES */
+    .why-section {
+      padding: 100px 40px;
+      background: #ffffff;
+      position: relative;
+      z-index: 5;
+    }
+
+    .why-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .why-section h2 {
+      font-size: 48px;
+      font-weight: 900;
+      color: #1e293b;
+      margin-bottom: 16px;
+    }
+
+    .why-subtitle {
+      font-size: 18px;
+      color: #64748b;
+      max-width: 700px;
+      margin: 0 auto 60px;
+      line-height: 1.6;
+    }
+
+    /* GRID LAYOUT */
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+    }
+
+    /* CARDS */
+    /* FLIP CARD CONTAINER */
+    /* CONTAINER - Fixed Height stops the "Jump" */
+    .why-card {
+      background-color: transparent;
+      perspective: 1000px;
+      /* CHANGED: Fixed height prevents layout shifts during flip */
+      height: 350px;
+      width: 100%;
+      cursor: pointer;
+      position: relative;
+    }
+
+    /* THE INNER WRAPPER */
+    .why-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    /* FLIP ACTION */
+    .why-card.flipped .why-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* SHARED STYLES FOR FRONT & BACK */
+    .why-card-front,
+    .why-card-back {
+      /* CHANGED: Pinned to top-left to ensure perfect stacking */
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+
+      border-radius: 20px;
+      padding: 40px 30px;
+
+      /* Flex Centering */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+      /* Ensures padding doesn't break size */
+    }
+
+    /* --- FRONT FACE STYLING --- */
+    .why-card-front {
+      background: linear-gradient(135deg, #226de6, #06a4d4) !important;
+      border: none;
+      text-align: center;
+      z-index: 2;
+      /* Ensures front is on top initially */
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+    }
+
+    .why-card-front .icon-box {
+      background: transparent !important;
+      box-shadow: none !important;
+      width: auto !important;
+      height: auto !important;
+      margin-bottom: 25px;
+    }
+
+    .why-card-front i {
+      font-size: 80px;
+      color: #ffffff !important;
+      filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.2));
+    }
+
+    .why-card-front h3 {
+      color: #ffffff !important;
+      font-size: 24px;
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      margin: 0;
+      max-width: 90%;
+    }
+
+    /* --- BACK FACE STYLING --- */
+    .why-card-back {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      transform: rotateY(180deg);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .why-card-back p {
+      color: #334155;
+      font-size: 18px;
+      line-height: 1.6;
+      font-weight: 500;
+      padding: 0 10px;
+      margin: 0;
+    }
+
+    .why-card-back strong {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    /* --- CLICK HINT (UPDATED) --- */
+    .click-hint {
+      position: absolute;
+      bottom: 25px;
+
+      /* CHANGED: Center alignment logic */
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      /* Horizontally center */
+      align-items: center;
+      gap: 8px;
+      /* Space between icon and text */
+
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.6) !important;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* Specific rule to make the hint icon smaller */
+    .click-hint i {
+      font-size: 14px !important;
+      /* Force small size */
+      margin: 0 !important;
+      filter: none !important;
+      /* Remove drop shadow from main icon styles */
+    }
+
+    /* HOVER EFFECT */
+    .why-card:hover .why-card-inner {
+      transform: translateY(-5px);
+    }
+
+    .why-card.flipped:hover .why-card-inner {
+      transform: rotateY(180deg) translateY(-5px);
+    }
+
+    /* STATS SECTION */
+    .stats-section {
+      padding: 80px 40px;
+
+      background: #e2e8f0;
+
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+
+    .stats-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      text-align: center;
+    }
+
+    .stat-item {
+      padding: 20px;
+    }
+
+    .stat-number {
+      font-size: 48px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* FOOTER */
+    /* =========================
+   PROFESSIONAL FOOTER
+========================= */
+    .footer {
+      background: #f8fafc;
+      /* Light Footer */
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 80px 40px 30px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* THE GRID LAYOUT */
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+      /* Wider 1st & 4th cols */
+      gap: 40px;
+      margin-bottom: 60px;
+      text-align: left;
+      /* Reset center alignment */
+    }
+
+    /* HEADINGS */
+    .footer-col h4 {
+      color: #1e293b;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      position: relative;
+      display: inline-block;
+    }
+
+    /* BRAND COLUMN */
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 20px;
+    }
+
+    .footer-mission {
+      color: #64748b;
+      line-height: 1.6;
+      font-size: 15px;
+      margin-bottom: 24px;
+      max-width: 300px;
+    }
+
+    /* LINKS LISTS */
+    .footer-list {
+      list-style: none;
+    }
+
+    .footer-list li {
+      margin-bottom: 12px;
+    }
+
+    .footer-list a,
+    .footer-list span {
+      color: #64748b;
+      text-decoration: none;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-list a:hover {
+      color: #60a5fa;
+      /* Blue highlight */
+      transform: translateX(5px);
+    }
+
+    .footer-list i {
+      color: #60a5fa;
+      font-size: 14px;
+    }
+
+    /* EMERGENCY SPECIFIC */
+    .emergency-link {
+      color: #f87171 !important;
+      /* Red for emergency link */
+      font-weight: 600;
+      margin-top: 15px;
+    }
+
+    /* NEWSLETTER */
+    .newsletter-text {
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    .newsletter-box {
+      display: flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 5px;
+    }
+
+    .newsletter-box input {
+      background: transparent;
+      border: none;
+      color: white;
+      padding: 10px;
+      width: 100%;
+      outline: none;
+    }
+
+    .newsletter-box button {
+      background: #3b82f6;
+      border: none;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .newsletter-box button:hover {
+      background: #2563eb;
+    }
+
+    /* SOCIAL ICONS */
+    .social-links {
+      display: flex;
+      gap: 15px;
+    }
+
+    .social-links a {
+      width: 36px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .social-links a:hover {
+      background: #3b82f6;
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    /* BOTTOM BAR */
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .legal-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .legal-links a {
+      color: #64748b;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .legal-links a:hover {
+      color: #94a3b8;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 40px;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .login-section {
+        flex-direction: column;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* LOGIN POPUP */
+    .login-popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 9999;
+    }
+
+
+
+    .login-box {
+      background: #ffffff;
+      padding: 30px;
+      width: 320px;
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+
+    .login-box h2 {
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.9;
+    }
+
+    .cancel-btn {
+      margin-top: 10px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+
+    .register-text {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .register-text span {
+      color: #60a5fa;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* =========================
+   HERO VIDEO (TOMORROW.IO STYLE)
+========================= */
+
+    .hero-video {
+      position: relative;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-bg-video {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      min-width: 100%;
+      min-height: 100%;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      /* much lighter */
+      z-index: 1;
+    }
+
+
+    .hero-video-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1100px;
+      padding: 0 40px;
+      text-align: center;
+    }
+
+    .hero-video-content h1 {
+      font-size: 64px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      margin-bottom: 24px;
+    }
+
+    .hero-video-content p {
+      font-size: 20px;
+      color: #cbd5e1;
+      max-width: 720px;
+      margin: 0 auto 48px;
+      line-height: 1.6;
+    }
+
+    /* CTA spacing */
+    .hero-cta {
+      margin-top: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-video-content h1 {
+        font-size: 40px;
+      }
+
+      .hero-video-content p {
+        font-size: 16px;
+      }
+    }
+
+    /* =========================
+   FEATURE TABS SECTION
+========================= */
+    /* SVG lines */
+    /* ===== FEATURES VIDEO BACKGROUND (CORRECT WAY) ===== */
+
+    .features-wrapper {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      z-index: 2;
+      /* 👈 pushes it below hero */
+    }
+
+    /* Video is TRUE background now */
+    .features-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    /* Dark readability overlay */
+    .features-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom,
+          rgba(2, 6, 23, 0.55),
+          rgba(2, 6, 23, 0.35),
+          rgba(2, 6, 23, 0.55));
+      z-index: 1;
+      pointer-events: none;
+      /* 🔥 THIS FIXES CLICK ISSUE */
+    }
+
+
+    /* Actual feature content */
+
+    .connector-svg {
+      width: 100%;
+      height: 160px;
+
+      /* CHANGED: Removed bottom margin so lines touch the boxes */
+      margin-bottom: -5px;
+      overflow: visible;
+      /* Optional: explicit z-index to make sure lines don't get hidden */
+      position: relative;
+      z-index: 1;
+    }
+
+    .connector-line {
+      fill: none;
+      stroke: #ffffff !important;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Connector line animation */
+    .connector-svg path {
+      stroke: #ffffff !important;
+      /* Makes lines subtle instead of bright white */
+    }
+
+    .features-section {
+      position: relative;
+      z-index: 3;
+      min-height: 100vh;
+      padding: 60px 40px 100px;
+      /* top reduced */
+      padding-top: 40px;
+      text-align: center;
+    }
+
+    .features-section h2 {
+      position: relative;
+      z-index: 100;
+      font-size: 38px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 50px;
+    }
+
+    .features-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .feature {
+      /* Dark Blue-Grey Base instead of White */
+      background: rgba(15, 23, 42, 0.6) !important;
+
+      /* Subtle border to define edges */
+      border: 1px solid rgba(255, 255, 255, 0.1);
+
+      /* Glass Effect */
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+
+      padding: 26px;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+
+      /* Text Color for Inactive State */
+      color: #e2e8f0 !important;
+      /* Light Grey Text to match description */
+    }
+
+
+    .feature i {
+      font-size: 28px;
+      margin-bottom: 10px;
+      display: block;
+      color: #e2e8f0 !important;
+      /* Light Icon */
+      transition: color 0.3s ease;
+    }
+
+    .feature span {
+      font-weight: 700;
+      font-size: 15px;
+      color: #e2e8f0 !important;
+      /* Light Text */
+      text-shadow: none;
+      /* Remove shadow for cleaner inactive look */
+      transition: color 0.3s ease;
+    }
+
+
+    .feature:hover {
+      transform: translateY(-6px);
+      background: rgba(30, 41, 59, 0.8);
+      /* Lighter dark blue */
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .feature.active {
+      background: #226de6 !important;
+      background-image: none !important;
+      /* Vibrant Blue */
+      border-color: rgba(147, 197, 253, 0.3);
+      /* Light Blue Border */
+      box-shadow: 0 0 25px rgba(37, 99, 235, 0.5);
+      /* Blue Glow */
+      transform: translateY(-8px) scale(1.05);
+    }
+
+    .feature.active span,
+    .feature.active i {
+      color: #ffffff !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .feature:hover span,
+    .feature:hover i {
+      color: #ffffff !important;
+    }
+
+    /* REDESIGNED FEATURE DESCRIPTION */
+    .feature-description {
+      position: relative;
+      z-index: 100;
+      max-width: 1100px;
+      /* WIDER CONTAINER */
+      margin: 60px auto 0;
+
+      display: flex !important;
+      /* FLEX LAYOUT */
+      align-items: center;
+      justify-content: space-between;
+      gap: 60px;
+      text-align: left !important;
+      /* LEFT ALIGN TEXT */
+
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature-description p {
+      flex: 1;
+      font-size: 20px;
+      line-height: 1.8;
+      color: #e2e8f0;
+      margin: 0;
+    }
+
+    .feature-description img.feature-img {
+      flex: 1;
+      /* Equal width */
+      max-width: 500px;
+      height: 320px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 0;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* MOBILE RESPONSIVE */
+    @media (max-width: 900px) {
+      .feature-description {
+        flex-direction: column-reverse;
+        /* Image on top for mobile */
+        text-align: center !important;
+        gap: 30px;
+        padding: 24px;
+      }
+
+      .feature-description img.feature-img {
+        width: 100%;
+        height: 250px;
+      }
+    }
+
+    .feature-description.fade {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    @media (max-width: 768px) {
+      .features-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feature-card p {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Merged this into .feature-card to fix the error */
+    .feature-card {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: transform 0.3s ease;
+    }
+
+    .features-section h2 {
+      font-size: 64px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.95),
+        0 0 40px rgba(255, 255, 255, 0.15);
+    }
+
+
+
+    .feature-card p {
+      color: rgba(255, 255, 255, 0.85);
+
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+    }
+
+
+
+    @keyframes rippleMove {
+      0% {
+        transform: translate(0, 0);
+      }
+
+      50% {
+        transform: translate(-60px, -40px);
+      }
+
+      100% {
+        transform: translate(0, 0);
+      }
+    }
+
+    /* ===== FINAL VISIBILITY OVERRIDE (REQUIRED) ===== */
+    .feature,
+    .feature * {
+      color: #ffffff !important;
+      opacity: 1 !important;
+    }
+
+    .feature span {
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .feature i {
+      filter: none !important;
+    }
+
+    /* =========================
+   HOW IT WORKS SECTION
+   ========================= */
+    .process-section {
+      padding: 80px 40px;
+      position: relative;
+      z-index: 5;
+      background: transparent;
+      /* Allows video to show through slightly if needed, or stick to dark format */
+    }
+
+    .process-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ===== THEME BUG FIXES ===== */
+    .navbar,
+    .footer {
+      background: var(--bg-glass) !important;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .footer {
+      border-top: 1px solid var(--border-glass);
+      border-bottom: none;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .footer-col h4 {
+      color: var(--text-main);
+    }
+
+    .footer-list li a,
+    .footer-mission,
+    .copyright,
+    .legal-links a {
+      color: var(--text-muted);
+    }
+
+    .process-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .process-header h2 {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      text-shadow: var(--shadow-card);
+    }
+
+    .process-header p {
+      color: var(--text-muted);
+      font-size: 18px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      position: relative;
+    }
+
+
+
+    .process-card {
+      position: relative;
+      z-index: 1;
+      /* Glassmorphism */
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      padding: 40px 30px;
+      border-radius: 24px;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: var(--shadow-card);
+    }
+
+    .process-card:hover {
+      transform: translateY(-10px);
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .step-number {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4);
+    }
+
+    .process-icon {
+      /* Updated Icon Box */
+      width: 80px;
+      height: 80px;
+      background: var(--bg-card);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 32px;
+      color: var(--accent-primary);
+      border: 1px solid var(--border-glass);
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-card);
+    }
+
+    .process-card:hover .process-icon {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      transform: scale(1.1) rotate(5deg);
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+    }
+
+    .process-card h3 {
+      color: var(--text-main);
+      font-size: 22px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .process-card p {
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+      .process-steps {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .process-steps::before {
+        display: none;
+        /* Hide line on mobile */
+      }
+
+      .process-card {
+        padding: 30px;
+      }
+    }
+
+
+
+    /* =========================
+   WHY SECTION (THEME AWARE)
+   ========================= */
+    .why-section {
+      padding: 80px 20px;
+      position: relative;
+      z-index: 5;
+      background-color: var(--bg-why-section);
+      /* Explicit Background */
+    }
+
+    .why-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .why-container h2 {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      text-shadow: var(--shadow-card);
+    }
+
+    .why-subtitle {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto 60px;
+      line-height: 1.6;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+    }
+
+    /* FLIP CARD STYLES */
+    .why-card {
+      background-color: transparent;
+      width: 100%;
+      height: 320px;
+      perspective: 1000px;
+      /* Remove if tilt JS interferes, but needed for flip */
+      cursor: pointer;
+    }
+
+    .why-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      box-shadow: var(--shadow-card);
+      border-radius: 24px;
+    }
+
+    .why-card.flipped .why-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .why-card-front,
+    .why-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 24px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      /* Glassmorphism */
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+    }
+
+    /* FRONT STYLE */
+    .why-card-front {
+      color: var(--text-main);
+      background: var(--bg-card-blue);
+      /* BLUE GLASS */
+      border: 1px solid var(--border-card-blue);
+    }
+
+    .why-card-front .icon-box {
+      width: 80px;
+      height: 80px;
+      background: var(--bg-card-hover);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 32px;
+      color: var(--accent-primary);
+      box-shadow: var(--shadow-card);
+    }
+
+    .why-card-front h3 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text-main);
+    }
+
+    .click-hint {
+      font-size: 13px;
+      color: var(--accent-primary);
+      margin-top: auto;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.8;
+    }
+
+    /* BACK STYLE */
+    .why-card-back {
+      background: linear-gradient(145deg, #1e293b, #0f172a) !important;
+      color: white;
+      transform: rotateY(180deg);
+      box-shadow: var(--shadow-hover);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .why-card-back p {
+      font-size: 17px;
+      line-height: 1.6;
+      font-weight: 500;
+      color: white;
+      /* Always white on colored back */
+    }
+
+    @media (max-width: 900px) {
+      .why-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .why-card {
+        height: 280px;
+      }
+    }
+
+    /* =========================================
+       LIGHT MODE OVERRIDES FOR FEATURES SECTION
+       ========================================= */
+
+    html:not([data-theme="dark"]) .features-bg-video,
+    html:not([data-theme="dark"]) .features-overlay {
+      display: none;
+    }
+
+    html:not([data-theme="dark"]) .features-wrapper {
+      background: var(--bg-body);
+    }
+
+    html:not([data-theme="dark"]) .features-section h2 {
+      color: var(--text-main);
+      text-shadow: none;
+    }
+
+    /* Light Mode Why Card Back Override */
+    html:not([data-theme="dark"]) .why-card-back {
+      background: linear-gradient(145deg, #64748b, #475569) !important;
+      /* Specific Lighter Slate for visibility */
+    }
+
+    /* Update vertical connecting lines for light mode */
+    html:not([data-theme="dark"]) .connector-line {
+      stroke: var(--accent-primary) !important;
+      /* Blue lines */
+      opacity: 0.5;
+    }
+
+    html:not([data-theme="dark"]) .connector-svg path {
+      stroke: var(--accent-primary) !important;
+    }
+
+    /* Feature Cards Light Mode */
+    html:not([data-theme="dark"]) .feature {
+      background: rgba(255, 255, 255, 0.7) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      color: var(--text-main) !important;
+    }
+
+    html:not([data-theme="dark"]) .feature i,
+    html:not([data-theme="dark"]) .feature span {
+      color: var(--text-muted) !important;
+      text-shadow: none;
+    }
+
+    /* Hover state in light mode */
+    html:not([data-theme="dark"]) .feature:hover {
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transform: translateY(-5px);
+    }
+
+    html:not([data-theme="dark"]) .feature:hover i,
+    html:not([data-theme="dark"]) .feature:hover span {
+      color: var(--accent-primary) !important;
+    }
+
+    /* Keep Active state blue but maybe adjust */
+    html:not([data-theme="dark"]) .feature.active {
+      background: #226de6 !important;
+      background-image: none !important;
+      color: white !important;
+    }
+
+    html:not([data-theme="dark"]) .feature.active i,
+    html:not([data-theme="dark"]) .feature.active span {
+      color: white !important;
+    }
+
+    /* Description Box Light Mode */
+    html:not([data-theme="dark"]) .feature-description {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      color: var(--text-main);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    html:not([data-theme="dark"]) .feature-description p {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+
+      <div class="logo">
+        <span class="logo-icon">🌧</span>
+        <span class="logo-text">AquaWatch</span>
+      </div>
+
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#why">Why Us?</a>
+        <a href="#contact">Contact</a>
+        <a href="guest_map.html">Live Map</a>
+        <a href="#" onclick="openUserLogin()">User Login</a>
+        <a href="#" onclick="openAdminLogin()">Authority Login</a>
+
+        <!-- THEME TOGGLE -->
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle Dark Mode" onclick="toggleTheme()">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <!-- HERO WITH VIDEO BACKGROUND -->
+  <section class="hero-video">
+
+    <!-- HERO BACKGROUND VIDEO -->
+    <video class="hero-bg-video" autoplay muted loop playsinline>
+      <source
+        src="https://res.cloudinary.com/dhhzi7ias/video/upload/v1768054547/WhatsApp_Video_2026-01-10_at_7.44.22_PM_abrvxz.mp4"
+        type="video/mp4">
+    </video>
+
+    <!-- HERO OVERLAY -->
+    <div class="hero-overlay"></div>
+
+    <!-- Hero Content -->
+    <div class="hero-video-content">
+
+
+      <h1>
+        Delhi Waterlogging<br>
+        Monitoring & Hotspot Detection
+      </h1>
+
+      <p>
+        Real-time urban flood intelligence to detect critical waterlogging zones
+        and support faster municipal response.
+      </p>
+
+      <!-- CTA BUTTONS (REDIRECTS UNCHANGED) -->
+      <div class="login-section hero-cta">
+
+        <button class="login-btn user-login" onclick="openUserLogin()">
+          <i class="fa-solid fa-flag btn-icon"></i>
+          <span>Report Waterlogging</span>
+        </button>
+
+        <button class="login-btn guest-login" onclick="window.location.href='guest_map.html'">
+          <i class="fa-solid fa-map-location-dot btn-icon"></i>
+          <span>View Live Map</span>
+        </button>
+
+        <button class="login-btn admin-login" onclick="openAdminLogin()">
+          <i class="fa-solid fa-chart-pie btn-icon"></i>
+          <span>Authority Dashboard</span>
+        </button>
+
+      </div>
+
+    </div>
+    </div>
+  </section>
+
+  <!-- FEATURES INTERACTIVE SECTION -->
+  <section class="features-wrapper reveal" id="features">
+
+    <video class="features-bg-video" autoplay muted loop playsinline>
+      <source src="https://www.tomorrow.io/wp-content/uploads/2025/10/mobile-stars.mp4" type="video/mp4">
+    </video>
+
+    <div class="features-overlay"></div>
+
+    <!-- ✅ REAL CONTENT WRAPPER -->
+    <div class="features-section">
+
+      <h2>Core Platform Features</h2>
+
+      <svg class="connector-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
+
+        <!-- MAIN VERTICAL TRUNK -->
+        <path d="M500 -40 L500 40" class="connector-line" />
+
+        <!-- SINGLE CENTER CURVE (ONLY ONCE) -->
+        <path d="M500 40 Q500 60 460 60 L125 60 L125 160" class="connector-line" />
+
+        <path d="M500 40 Q500 60 460 60 L375 60 L375 160" class="connector-line" />
+
+        <path d="M500 40 Q500 60 540 60 L625 60 L625 160" class="connector-line" />
+
+        <path d="M500 40 Q500 60 540 60 L875 60 L875 160" class="connector-line" />
+
+      </svg>
+
+
+      <div class="features-tabs">
+        <!-- BUTTONS -->
+        <button class="feature active" onclick="showFeature(0)">
+          <i class="fa-solid fa-robot"></i>
+          <span>AI Flood Detection</span>
+        </button>
+
+        <button class="feature" onclick="showFeature(1)">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>Live Flood Map</span>
+        </button>
+
+        <button class="feature" onclick="showFeature(2)">
+          <i class="fa-solid fa-user-pen"></i>
+          <span>Citizen Reporting</span>
+        </button>
+
+        <button class="feature" onclick="showFeature(3)">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Predictive Risk</span>
+        </button>
+      </div>
+
+      <div class="feature-description" id="featureDesc">
+        <p>
+          Smart flood detection using Artificial Intelligence. Advanced computer‑vision models analyze street‑level
+          images to identify flooded roads, water depth, and obstruction severity. This reduces false reports and
+          enables automated flood confirmation without manual inspection.
+        </p>
+        <img class="feature-img"
+          src="https://res.cloudinary.com/dcj7akn4i/image/upload/v1768133972/water-logging-processed/z6vydou230zlwyl0oqxi.jpg"
+          alt="AI Flood Detection">
+      </div>
+    </div> <!-- CLOSE features-section -->
+  </section>
+
+  <section class="why-section reveal" id="why">
+    <div class="why-container">
+      <h2>Why Delhi Needs AquaWatch?</h2>
+      <p class="why-subtitle">
+        Transforming urban flood management from reactive chaos to proactive intelligence.
+      </p>
+
+      <div class="why-grid">
+
+        <div class="why-card" onclick="this.classList.toggle('flipped')">
+          <div class="why-card-inner">
+
+            <div class="why-card-front">
+              <div class="icon-box">
+                <i class="fa-solid fa-bell-slash"></i>
+              </div>
+              <h3>Flooding Goes Unreported or Too Late</h3>
+              <div class="click-hint">
+                <i class="fa-solid fa-arrow-rotate-right"></i> Click to see how
+              </div>
+            </div>
+
+            <div class="why-card-back">
+              <p>
+                Citizens instantly report flooding with live location and images, creating real‑time ground truth data
+                for faster action.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="why-card" onclick="this.classList.toggle('flipped')">
+          <div class="why-card-inner">
+
+            <div class="why-card-front">
+              <div class="icon-box">
+                <i class="fa-solid fa-map-location-dot"></i>
+              </div>
+              <h3>Scattered Data & No Unified Flood View</h3>
+              <div class="click-hint">
+                <i class="fa-solid fa-arrow-rotate-right"></i> Click to see how
+              </div>
+            </div>
+
+            <div class="why-card-back">
+              <p>
+                An interactive heatmap and pointer‑based live map group verified reports, display flood intensity, and
+                allow users to view nearby waterlogging in real time.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="why-card" onclick="this.classList.toggle('flipped')">
+          <div class="why-card-inner">
+
+            <div class="why-card-front">
+              <div class="icon-box">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <h3>Delayed & Inaccurate Flood Reporting</h3>
+              <div class="click-hint">
+                <i class="fa-solid fa-arrow-rotate-right"></i> Click to see how
+              </div>
+            </div>
+
+            <div class="why-card-back">
+              <p>
+                AI‑powered image recognition verifies flood reports instantly, auto‑tags live location, assigns a trust
+                score, and enables real‑time reporting directly from affected citizens.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- HOW IT WORKS SECTION -->
+  <section class="process-section" id="how-it-works">
+    <div class="process-container">
+
+      <div class="process-header">
+        <h2>How AquaWatch Works</h2>
+        <p>Report flooding in 3 simple steps to trigger rapid municipal response.</p>
+      </div>
+
+      <div class="process-steps">
+
+        <!-- Step 1 -->
+        <div class="process-card">
+          <div class="step-number">1</div>
+          <div class="process-icon">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+          <h3>Snap & Report</h3>
+          <p>Take a photo of the waterlogged area. Our form captures your GPS location automatically.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="process-card">
+          <div class="step-number">2</div>
+          <div class="process-icon">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <h3>AI Verification</h3>
+          <p>Our AI instantly analyzes the image to confirm flood depth and assigns a severity score.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="process-card">
+          <div class="step-number">3</div>
+          <div class="process-icon">
+            <i class="fa-solid fa-truck-fast"></i>
+          </div>
+          <h3>Rapid Alert</h3>
+          <p>Verified reports are mapped instantly, and authorities receive real-time alerts to clear the hazard.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+
+      <div class="footer-grid">
+        <div class="footer-col brand-col">
+          <div class="footer-logo">
+            <span class="logo-icon">🌧</span>
+            <span class="logo-text">AquaWatch</span>
+          </div>
+          <p class="footer-mission">
+            Empowering communities with real-time flood intelligence and rapid response coordination.
+          </p>
+          <div class="social-links">
+            <a href="#t"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#t"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#t"><i class="fa-brands fa-linkedin"></i></a>
+            <a href="#t"><i class="fa-brands fa-github"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 id="contact">Platform & Contact</h4>
+
+          <ul class="footer-list">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="guest_map.html">Live Flood Map</a></li>
+            <li><a href="#" onclick="openAdminLogin()">Admin Login</a></li>
+
+            <li style="margin: 15px 0; border-top: 1px solid rgba(255,255,255,0.1);"></li>
+
+            <li>
+              <i class="fa-solid fa-envelope"></i>
+              <a href="mailto:support@aquawatch.com">support@aquawatch.com</a>
+            </li>
+
+            <li>
+              <i class="fa-solid fa-phone"></i>
+              <span>+91 11-2700-1234</span>
+            </li>
+
+            <li>
+              <i class="fa-solid fa-location-dot"></i>
+              <span>NSUT, Dwarka Sec-3, Delhi</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Helplines (24/7)</h4>
+          <ul class="footer-list">
+            <li>
+              <i class="fa-solid fa-phone-volume"></i>
+              <span>Flood Control: <strong style="color:#fff">1077</strong></span>
+            </li>
+            <li>
+              <i class="fa-solid fa-truck-medical"></i>
+              <span>Ambulance: <strong style="color:#fff">102</strong></span>
+            </li>
+            <li>
+              <i class="fa-solid fa-building-shield"></i>
+              <span>NDRF HQ: <strong style="color:#fff">011-24363260</strong></span>
+            </li>
+            <li><a href="#view" class="emergency-link">View All Numbers →</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Stay Alert</h4>
+          <p class="newsletter-text">Subscribe to receive high-risk flood alerts for your zone.</p>
+          <div class="newsletter-box">
+            <input type="email" placeholder="Enter email address" />
+            <button><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="copyright">
+          © 2024 AquaWatch - Waterlogging Monitoring System. All rights reserved.
+        </div>
+        <div class="legal-links">
+          <a href="#privacy">Privacy Policy</a>
+          <a href="#terms">Terms of Service</a>
+          <a href="#cookies">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- USER LOGIN POPUP -->
+  <div id="userLoginPopup" class="login-popup">
+    <div class="login-box">
+      <h2>User Login</h2>
+
+      <input id="loginEmail" type="email" placeholder="Email" />
+      <input id="loginPassword" type="password" placeholder="Password" />
+
+      <button class="primary-btn" onclick="loginUser('USER')">Login</button>
+
+      <p class="register-text">
+        New user? <span onclick="openRegister()">Register here</span>
+      </p>
+
+      <button class="cancel-btn" onclick="closeUserLogin()">Cancel</button>
+    </div>
+  </div>
+
+
+
+  <!-- REGISTER POPUP -->
+  <div id="registerPopup" class="login-popup">
+    <div class="login-box">
+      <h2>Register</h2>
+
+      <input id="regEmail" type="email" placeholder="Email" />
+      <input id="regPassword" type="password" placeholder="Password" />
+      <input id="regName" type="text" placeholder="Full Name" />
+      <button class="primary-btn" onclick="registerUser()">Register</button>
+      <button class="cancel-btn" onclick="closeRegister()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN POPUP -->
+  <div id="adminLoginPopup" class="login-popup">
+    <div class="login-box">
+      <h2>Admin Login</h2>
+
+      <input id="adminEmail" type="email" placeholder="Admin Email" />
+      <input id="adminPassword" type="password" placeholder="Password" />
+
+      <button class="primary-btn" onclick="loginAdmin()">Login</button>
+      <button class="cancel-btn" onclick="closeAdminLogin()">Cancel</button>
+    </div>
+  </div>
+
+
+  <script>
+    const API_BASE_URL = "http://127.0.0.1:5002";
+    /* ---------- POPUP CONTROL ---------- */
+    function openUserLogin() {
+      document.getElementById("userLoginPopup").style.display = "flex";
+    }
+
+    function closeUserLogin() {
+      document.getElementById("userLoginPopup").style.display = "none";
+    }
+
+    function openRegister() {
+      closeUserLogin();
+      document.getElementById("registerPopup").style.display = "flex";
+    }
+
+    function closeRegister() {
+      document.getElementById("registerPopup").style.display = "none";
+    }
+
+    function openAdminLogin() {
+      console.log("ADMIN BUTTON CLICKED");
+      document.getElementById("adminLoginPopup").style.display = "flex";
+    }
+
+
+    function closeAdminLogin() {
+      document.getElementById("adminLoginPopup").style.display = "none";
+    }
+    /* ---------- LOGIN ---------- */
+    async function loginUser(role) {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.querySelector("#userLoginPopup .primary-btn");
+
+      if (!email || !password) {
+        alert("Please enter email and password");
+        return;
+      }
+
+      // Show loading state
+      const originalText = btn.textContent;
+      btn.textContent = "Logging in...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, role })
+        });
+
+        // Check content type before parsing JSON
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+          throw new Error("Server returned non-JSON response. Check backend URL.");
+        }
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || "Login failed");
+        }
+
+        // ✅ STORE JWT TOKEN HERE
+        localStorage.setItem("token", data.token);
+        window.location.href = "map.html";
+
+      } catch (err) {
+        console.error("Login Error:", err);
+        alert(err.message || "Something went wrong. Please try again.");
+
+        // Reset button only on error
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    // Add Enter key support for User Login
+    document.getElementById("loginPassword").addEventListener("keypress", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        loginUser('USER');
+      }
+    });
+    document.getElementById("loginEmail").addEventListener("keypress", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        document.getElementById("loginPassword").focus();
+      }
+    });
+
+    /* ---------- REGISTER ---------- */
+    async function registerUser() {
+      const name = document.getElementById("regName").value;
+      const email = document.getElementById("regEmail").value;
+      const password = document.getElementById("regPassword").value;
+      const btn = document.querySelector("#registerPopup .primary-btn");
+
+      if (!name || !email || !password) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      // Show loading state
+      const originalText = btn.textContent;
+      btn.textContent = "Registering...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            email,
+            password,
+            role: "USER"
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || "Registration failed");
+        }
+
+        // ✅ AUTO LOGIN: Store token
+        localStorage.setItem("token", data.token);
+
+        // Close form & Redirect immediately
+        closeRegister();
+        window.location.href = "map.html";
+
+      } catch (err) {
+        console.error("Registration Error:", err);
+        alert(err.message || "Registration failed. Please try again.");
+
+        // Reset button
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+    async function loginAdmin() {
+      const email = document.getElementById("adminEmail").value;
+      const password = document.getElementById("adminPassword").value;
+      const btn = document.querySelector("#adminLoginPopup .primary-btn");
+
+      if (!email || !password) {
+        alert("Please enter admin credentials");
+        return;
+      }
+
+      // Show loading state
+      const originalText = btn.textContent;
+      btn.textContent = "Verifying...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, role: "ADMIN" })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || "Admin login failed");
+        }
+
+        localStorage.setItem("token", data.token);
+        alert("Welcome Admin");
+        window.location.href = "admin.html";
+
+      } catch (err) {
+        console.error("Admin Login Error:", err);
+        alert(err.message || "Admin access denied.");
+
+        // Reset button
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    // Add Enter key support for Admin Login
+    document.getElementById("adminPassword").addEventListener("keypress", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        loginAdmin();
+      }
+    });
+    document.getElementById("adminEmail").addEventListener("keypress", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        document.getElementById("adminPassword").focus();
+      }
+    });
+
+  </script>
+  <script>
+
+    /* LANGUAGE DROPDOWN LOGIC */
+    function toggleLangMenu() {
+      const menu = document.getElementById("langMenu");
+      const container = document.querySelector(".lang-dropdown-container");
+
+      menu.classList.toggle("show");
+      container.classList.toggle("active"); // Rotates arrow
+    }
+
+    function selectLang(lang) {
+      // Update the button text
+      document.getElementById("currentLangText").innerText = lang;
+
+      // Close the menu
+      toggleLangMenu();
+
+      // Optional: Add logic here to actually change the site language
+      console.log("Language switched to: " + lang);
+    }
+
+    // Close menu if clicking outside
+    window.addEventListener('click', function (e) {
+      const container = document.querySelector('.lang-dropdown-container');
+      if (!container.contains(e.target)) {
+        document.getElementById("langMenu").classList.remove("show");
+        container.classList.remove("active");
+      }
+    });
+
+    const descriptions = [
+      {
+        img: "https://res.cloudinary.com/dcj7akn4i/image/upload/v1768133972/water-logging-processed/z6vydou230zlwyl0oqxi.jpg", // User Reporting (Phone/Active)
+        text: "Smart flood detection using Artificial Intelligence.Advanced computer‑vision models analyze street‑level images to identify flooded roads, water depth, and obstruction severity.This reduces false reports and enables automated flood confirmation without manual inspection."
+      },
+      {
+        img: "https://res.cloudinary.com/dcj7akn4i/image/upload/v1768155410/Screenshot_2026-01-11_234626_io2suc.png", // Heatmap (Map/Data)
+        text: "Dynamic, real‑time mapping of flood hotspots.An interactive map displays all reported and AI‑verified waterlogging points across the city.Flood intensity is visually categorized as Light, Medium, or Heavy, helping authorities and citizens quickly understand risk zones."
+      },
+      {
+        img: "https://res.cloudinary.com/dcj7akn4i/image/upload/v1768156853/WhatsApp_Image_2026-01-12_at_00.10.10_mesidn.jpg", // Risk Analysis (Charts/Analytics)
+        text: "Real‑time, location‑based flood reporting by citizens.Users can upload images of waterlogging incidents along with live GPS location.Our AI model analyzes uploaded images to automatically detect and verify waterlogging severity, ensuring faster and more reliable flood reporting."
+      },
+      {
+        img: "https://res.cloudinary.com/dcj7akn4i/image/upload/v1768157013/Screenshot_2026-01-12_001250_bk5boj.png", // Verified Data (Secure/Check)
+        text: "Risk Score (Rainfall + Elevation Based) Each area is assigned a dynamic flood risk score calculated using real‑time rainfall data, terrain elevation.This predictive intelligence helps authorities anticipate flooding before it escalates, enabling proactive action instead of reactive response."
+      }
+    ];
+
+
+    function showFeature(index) {
+      const desc = document.getElementById("featureDesc");
+      const features = document.querySelectorAll(".feature");
+
+      desc.classList.add("fade");
+
+      setTimeout(() => {
+        // ✅ SWAPPED ORDER: Text First, then Image (Layout handled by CSS Flexbox)
+        desc.innerHTML = `
+      <p>${descriptions[index].text}</p>
+      <img class="feature-img" src="${descriptions[index].img}" alt="Feature Image">
+    `;
+        desc.classList.remove("fade");
+      }, 200);
+
+      features.forEach(f => f.classList.remove("active"));
+      features[index].classList.add("active");
+    }
+
+    /* =========================================
+       🚀 BUTTERY SMOOTH ANIMATION ENGINE
+       ========================================= */
+
+    // 1. SCROLL REVEAL OBSERVER
+    const observerOptions = {
+      threshold: 0.15, // Trigger when 15% visible
+      rootMargin: "0px 0px -50px 0px" // Offset slightly
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          // Optional: unobserve if you want it to run only once
+          // observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+
+
+
+
+    // 3. UNIVERSAL 3D TILT EFFECT (Vanilla JS, Lightweight)
+    class UniversalTilt {
+      constructor(element) {
+        this.element = element;
+        this.rect = this.element.getBoundingClientRect();
+        this.mouseX = 0;
+        this.mouseY = 0;
+        this.init();
+      }
+
+      init() {
+        this.element.addEventListener('mousemove', this.handleMove.bind(this));
+        this.element.addEventListener('mouseleave', this.handleLeave.bind(this));
+        this.element.style.transition = 'transform 0.1s ease-out';
+      }
+
+      handleMove(e) {
+        this.rect = this.element.getBoundingClientRect();
+        this.mouseX = e.clientX - this.rect.left; // x position within the element.
+        this.mouseY = e.clientY - this.rect.top;  // y position within the element.
+
+        const xPct = this.mouseX / this.rect.width;
+        const yPct = this.mouseY / this.rect.height;
+
+        const xTilt = (0.5 - xPct) * 15; // Max tilt deg
+        const yTilt = (yPct - 0.5) * 15;
+
+        this.element.style.transform = `
+      perspective(1000px)
+      rotateX(${yTilt}deg)
+      rotateY(${xTilt}deg)
+      scale(1.02)
+    `;
+      }
+
+      handleLeave() {
+        this.element.style.transform = `
+      perspective(1000px)
+      rotateX(0deg)
+      rotateY(0deg)
+      scale(1)
+    `;
+      }
+    }
+
+    // Initialize Tilt on Feature Cards & Why Cards
+    document.querySelectorAll('.feature-card, .why-card').forEach(card => {
+      new UniversalTilt(card);
+    });
+
+    // 4. STAT COUNTER ANIMATION
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const counters = entry.target.querySelectorAll('.stat-number');
+          counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target') || parseInt(counter.innerText.replace(/,/g, ''));
+            const suffix = counter.innerText.replace(/[0-9.,]/g, '');
+
+            let count = 0;
+            const speed = target / 50; // Adjust speed
+
+            const updateCount = () => {
+              if (count < target) {
+                count += speed;
+                counter.innerText = Math.ceil(count) + suffix;
+                requestAnimationFrame(updateCount);
+              } else {
+                counter.innerText = target + suffix;
+              }
+            };
+            updateCount();
+          });
+          statsObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.stats-section').forEach(section => statsObserver.observe(section));
+
+
+    // 🔥 HACKATHON PERFORMANCE TIP: Warm up backend immediately
+    fetch(`${API_BASE_URL}/api/health`)
+      .then(() => console.log("Backend is awake!"))
+      .catch(err => console.log("Warming up backend...", err));
+
+  </script>
+
+
+
+  <style>
+    /* --- LOGIN & REGISTER MODAL FIXES (INDEX) --- */
+    #loginModal,
+    #registerModal,
+    #adminLoginModal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      /* display: none;  <-- HIDDEN BY DEFAULT (handled by inline style or JS) */
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .login-container,
+    .register-container {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      animation: slideUp 0.4s ease-out;
+    }
+
+    /* Updated Selector to catch h2, h3 and generic titles */
+    .login-container h2,
+    .login-container h3,
+    .login-container .modal-title,
+    .register-container h2,
+    .register-container h3,
+    .register-container .modal-title {
+      margin-bottom: 24px;
+      color: #1e293b !important;
+      /* Force Dark Text */
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .login-form input,
+    .register-form input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-family: inherit;
+      color: #1e293b !important;
+      /* Force Dark Text */
+      background: white !important;
+    }
+
+    .login-footer,
+    .register-footer {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .login-footer a,
+    .register-footer a {
+      color: #3b82f6;
+      font-weight: 600;
+      text-decoration: none;
+    }
+  </style>
+
+  <!-- THEME LOGIC SCRIPT -->
+  <script>
+    // Check for saved theme preference, otherwise use system preference
+    const getPreferredTheme = () => {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme) {
+        return savedTheme;
+      }
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    };
+
+    const setTheme = (theme) => {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      const toggleIcon = document.querySelector('.theme-toggle i');
+      if (toggleIcon) {
+        if (theme === 'dark') {
+          toggleIcon.classList.remove('fa-moon');
+          toggleIcon.classList.add('fa-sun');
+        } else {
+          toggleIcon.classList.remove('fa-sun');
+          toggleIcon.classList.add('fa-moon');
+        }
+      }
+    };
+
+    const toggleTheme = () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      setTheme(newTheme);
+    };
+
+    // Initialize
+    setTheme(getPreferredTheme());
+  </script>
+
+
+
+  <!-- ==============================
+     EXPLICIT LOGIN MODAL (FIXED)
+     ============================== -->
+  <div id="loginModal" class="login-popup" style="display: none;">
+    <div class="login-box">
+      <h2 style="color: #1e293b !important; margin-bottom: 20px;">User Login</h2>
+      <form class="login-form">
+        <input type="email" placeholder="Email" style="background: white; color: #1e293b; border: 1px solid #e2e8f0;">
+        <input type="password" placeholder="Password"
+          style="background: white; color: #1e293b; border: 1px solid #e2e8f0;">
+        <button type="submit" class="primary-btn">Login</button>
+        <div class="register-text">
+          New user? <span onclick="openRegister()">Register here</span>
+        </div>
+        <button type="button" class="cancel-btn" onclick="closeLoginModal()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==============================
+     EXPLICIT ADMIN LOGIN MODAL (FIXED)
+     ============================== -->
+  <div id="adminLoginModal" class="login-popup" style="display: none;">
+    <div class="login-box">
+      <h2 style="color: #1e293b !important; margin-bottom: 20px;">Admin Login</h2>
+      <form class="login-form">
+        <input type="email" placeholder="Admin Email"
+          style="background: white; color: #1e293b; border: 1px solid #e2e8f0;">
+        <input type="password" placeholder="Password"
+          style="background: white; color: #1e293b; border: 1px solid #e2e8f0;">
+        <button type="submit" class="primary-btn" style="background: linear-gradient(135deg, #dc2626, #ef4444);">Admin
+          Login</button>
+        <button type="button" class="cancel-btn" onclick="closeAdminLogin()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==============================
+     EXPLICIT REGISTER MODAL (FIXED)
+     ============================== -->
+  <div id="registerModal" class="login-popup" style="display: none;">
+    <div class="login-box">
+      <h2 style="color: #1e293b !important; margin-bottom: 20px;">Register</h2>
+      <form class="login-form">
+        <input type="text" placeholder="Full Name"
+          style="background: white; color: #1e293b; border: 1px solid #e2e8f0;">
+        <input type="email" placeholder="Email" style="background: white; color: #1e293b; border: 1px solid #e2e8f0;">
+        <input type="password" placeholder="Password"
+          style="background: white; color: #1e293b; border: 1px solid #e2e8f0;">
+        <button type="submit" class="primary-btn">Create Account</button>
+        <div class="register-text">
+          Already have an account? <span onclick="openUserLogin()">Login here</span>
+        </div>
+        <button type="button" class="cancel-btn" onclick="closeRegister()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // API Configuration
+    const API_BASE_URL = "http://127.0.0.1:5002";
+
+    // USER LOGIN
+    function openUserLogin() {
+      closeRegister(); // Switch if open
+      const modal = document.getElementById('loginModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById('loginModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    // ADMIN LOGIN
+    function openAdminLogin() {
+      const modal = document.getElementById('adminLoginModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeAdminLogin() {
+      const modal = document.getElementById('adminLoginModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    // REGISTER
+    function openRegister() {
+      closeLoginModal(); // Switch if open
+      const modal = document.getElementById('registerModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeRegister() {
+      const modal = document.getElementById('registerModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    // Close on outside click
+    window.onclick = function (event) {
+      const userModal = document.getElementById('loginModal');
+      const adminModal = document.getElementById('adminLoginModal');
+      const registerModal = document.getElementById('registerModal');
+
+      if (event.target === userModal) userModal.style.display = "none";
+      if (event.target === adminModal) adminModal.style.display = "none";
+      if (event.target === registerModal) registerModal.style.display = "none";
+    }
+
+    // ===============================================
+    // FORM SUBMISSION HANDLERS WITH AUTHENTICATION
+    // ===============================================
+
+    // User Login Form Handler
+    document.addEventListener('DOMContentLoaded', () => {
+      const userLoginForm = document.querySelector('#loginModal .login-form');
+      if (userLoginForm) {
+        userLoginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const email = userLoginForm.querySelector('input[type="email"]').value;
+          const password = userLoginForm.querySelector('input[type="password"]').value;
+
+          if (!email || !password) {
+            alert('Please enter both email and password');
+            return;
+          }
+
+          try {
+            const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.token) {
+              // Store token and user info
+              localStorage.setItem('token', data.token);
+              localStorage.setItem('user', JSON.stringify(data.user));
+
+              // Redirect to map page
+              window.location.href = 'map.html';
+            } else {
+              alert(data.message || 'Login failed. Please check your credentials.');
+            }
+          } catch (error) {
+            console.error('Login error:', error);
+            alert('Failed to connect to server. Please try again.');
+          }
+        });
+      }
+
+      // Admin Login Form Handler
+      const adminLoginForm = document.querySelector('#adminLoginModal .login-form');
+      if (adminLoginForm) {
+        adminLoginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const email = adminLoginForm.querySelector('input[type="email"]').value;
+          const password = adminLoginForm.querySelector('input[type="password"]').value;
+
+          if (!email || !password) {
+            alert('Please enter both email and password');
+            return;
+          }
+
+          try {
+            const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.token) {
+              // Check if user is admin
+              if (data.user && data.user.isAdmin) {
+                // Store token and user info
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+
+                // Redirect to admin page
+                window.location.href = 'admin.html';
+              } else {
+                alert('Access denied. Admin privileges required.');
+              }
+            } else {
+              alert(data.message || 'Login failed. Please check your credentials.');
+            }
+          } catch (error) {
+            console.error('Admin login error:', error);
+            alert('Failed to connect to server. Please try again.');
+          }
+        });
+      }
+
+      // Register Form Handler
+      const registerForm = document.querySelector('#registerModal .login-form');
+      if (registerForm) {
+        registerForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const name = registerForm.querySelector('input[type="text"]').value;
+          const email = registerForm.querySelector('input[type="email"]').value;
+          const password = registerForm.querySelector('input[type="password"]').value;
+
+          if (!name || !email || !password) {
+            alert('Please fill in all fields');
+            return;
+          }
+
+          try {
+            const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, email, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.token) {
+              // Store token and user info
+              localStorage.setItem('token', data.token);
+              localStorage.setItem('user', JSON.stringify(data.user));
+
+              // Redirect to map page
+              window.location.href = 'map.html';
+            } else {
+              alert(data.message || 'Registration failed. Please try again.');
+            }
+          } catch (error) {
+            console.error('Registration error:', error);
+            alert('Failed to connect to server. Please try again.');
+          }
+        });
+      }
+    });
+  </script>
+
+</body>
+
+</html>
